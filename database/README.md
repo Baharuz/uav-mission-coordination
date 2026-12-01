@@ -33,8 +33,10 @@ sequential scan, so compare plans after loading representative data.
 Procedure examples:
 
 ```sql
-CALL assign_drone(1, 2, 2);
+-- Use an existing planned mission ID, an available drone ID, and an operator ID.
+CALL assign_drone(2, 2, 2);
 CALL complete_mission(1);
 ```
 
 Use `DATABASE_URL` in the gateway environment for the database connection.
+
