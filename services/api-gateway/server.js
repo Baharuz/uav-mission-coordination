@@ -4,10 +4,12 @@ const cors = require("cors");
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 const path = require("path");
+const { Pool } = require("pg");
 
 require("dotenv").config();
 
 const app = express();
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 app.use(cors());
 app.use(express.json());
@@ -42,6 +44,27 @@ app.get("/api/health", (req, res) => {
     service: "UAV API Gateway"
   });
 });
+
+async function queryEndpoint(res, sql, params = []) {
+  try {
+    const result = await pool.query(sql, params);
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Database query error:", error);
+    res.status(503).json({ error: "Database unavailable" });
+  }
+}
+
+app.get("/api/fleet", (req, res) => queryEndpoint(res,
+  `SELECT f.*, t.altitude_m, t.recorded_at AS last_seen
+   FROM v_fleet_status f LEFT JOIN v_latest_telemetry t ON t.drone_id = f.id
+   ORDER BY f.id`));
+
+app.get("/api/missions", (req, res) => queryEndpoint(res,
+  "SELECT * FROM v_mission_summary ORDER BY created_at DESC LIMIT 100"));
+
+app.get("/api/alerts", (req, res) => queryEndpoint(res,
+  "SELECT * FROM v_open_alerts ORDER BY raised_at DESC LIMIT 100"));
 
 // Get UAV data through gRPC
 app.get("/api/drones", (req, res) => {

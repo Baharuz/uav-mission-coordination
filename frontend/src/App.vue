@@ -4,31 +4,57 @@ import { ref, onMounted } from 'vue'
 import axios from 'axios'
 
 const drones = ref([])
+const missions = ref([])
+const alerts = ref([])
 const error = ref('')
+const api = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
 onMounted(async () => {
   try {
-    const response = await axios.get('http://localhost:3000/api/drones')
-    drones.value = response.data
+    const [fleet, missionList, alertList] = await Promise.all([
+      axios.get(`${api}/api/fleet`),
+      axios.get(`${api}/api/missions`),
+      axios.get(`${api}/api/alerts`)
+    ])
+    drones.value = fleet.data
+    missions.value = missionList.data
+    alerts.value = alertList.data
   } catch {
-    error.value = 'Unable to load UAV data'
+    error.value = 'Veritabanı verileri yüklenemedi'
   }
 })
 </script>
 
 <template>
   <main class="dashboard">
-    <h1>UAV Mission Coordination System</h1>
-    <p>Fleet Monitoring Dashboard</p>
+    <h1>İHA Görev Koordinasyonu</h1>
+    <p>Filo ve görev kontrol paneli</p>
 
     <p v-if="error">{{ error }}</p>
 
+    <h2>Filo</h2>
     <section class="fleet">
       <article v-for="drone in drones" :key="drone.id" class="card">
         <h2>{{ drone.name }}</h2>
-        <p>Battery: {{ drone.battery }}%</p>
-        <p>Status: {{ drone.status }}</p>
-        <p>Altitude: {{ drone.altitude }} m</p>
+        <p>Model: {{ drone.model }}</p>
+        <p>Batarya: {{ drone.battery_percent }}%</p>
+        <p>Durum: {{ drone.status }}</p>
+        <p>Son irtifa: {{ drone.altitude_m ?? '—' }} m</p>
+      </article>
+    </section>
+    <h2>Görevler</h2>
+    <section class="fleet">
+      <article v-for="mission in missions" :key="mission.id" class="card">
+        <h3>{{ mission.name }}</h3>
+        <p>Durum: {{ mission.status }}</p>
+        <p>{{ mission.drone_count }} İHA · {{ mission.waypoint_count }} rota noktası</p>
+      </article>
+    </section>
+    <h2>Açık uyarılar</h2>
+    <section class="fleet">
+      <article v-for="alert in alerts" :key="alert.id" class="card">
+        <h3>{{ alert.drone_name }}</h3>
+        <p>{{ alert.severity }}: {{ alert.message }}</p>
       </article>
     </section>
   </main>
