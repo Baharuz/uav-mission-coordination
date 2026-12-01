@@ -5,6 +5,8 @@ mission_assignments, waypoints, telemetry, and alerts. Assignment is a junction
 table; telemetry is append-only event data. Primary, foreign, unique, not-null,
 and check constraints enforce integrity. Six views, two procedures, and two
 functions are defined in `002_logic.sql`.
+The [ER diagram and normalization rationale](../docs/database-design.md) map
+the schema to the course design criteria.
 
 Create a database, then run in order:
 
@@ -36,6 +38,12 @@ time, and buffer reads. Timings vary by machine and cache state; the forced
 sequential scan is a demonstration, not a claim about PostgreSQL's natural
 choice on every dataset.
 One measured run is recorded in [`performance-results.md`](performance-results.md).
+
+Integrity and rubric counts can be checked without retaining test data:
+
+```sh
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/006_design_checks.sql
+```
 
 Procedure examples:
 
