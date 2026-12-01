@@ -18,6 +18,9 @@ For database roles, create `uav_app` and `uav_viewer` with private passwords,
 then run `004_permissions.sql` as an administrator. The viewer reads only views;
 the application role can modify operational records. `v_users_masked` exposes
 masked email addresses. Do not expose the underlying `users` table to viewers.
+The gateway additionally checks viewer, operator, and admin API keys before
+accessing data. Database roles remain the enforcement layer for direct SQL
+connections. Configure distinct passwords and keep them outside Git.
 
 Performance demonstration:
 

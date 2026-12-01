@@ -24,6 +24,12 @@ npm ci
 ```
 
 Copy `.env.example` to `.env`, set the actual `DATABASE_URL`, then run `npm start`.
+Set three distinct, long random API keys in `.env`. The dashboard asks for one
+key before reading data. Viewer keys can read the dashboard; operator and admin
+keys can also call the mission procedure endpoints. The admin key can read
+`/api/users`, which returns masked email addresses.
+Set `FRONTEND_ORIGIN` to the actual Vue development origin if it differs from
+`http://localhost:5173`.
 In another terminal:
 
 ```sh
@@ -34,5 +40,9 @@ npm run dev
 
 The dashboard uses the database-backed `/api/fleet`, `/api/missions`, and
 `/api/alerts` endpoints. Set `VITE_API_URL` if the gateway is not on port 3000.
+The browser holds the key only in memory, so it must be entered again after a
+reload. Use HTTPS when exposing the API beyond localhost. These shared role
+keys demonstrate role separation; individual user login and audit trails are
+not implemented.
 The existing `/api/drones` gRPC endpoint remains a separate telemetry demo and
 requires `node services/telemetry-service/server.js`.

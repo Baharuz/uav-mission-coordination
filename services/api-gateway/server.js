@@ -4,6 +4,7 @@ const cors = require("cors");
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 const path = require("path");
+const { timingSafeEqual } = require("crypto");
 const { Pool } = require("pg");
 
 require("dotenv").config();
@@ -11,8 +12,33 @@ require("dotenv").config();
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-app.use(cors());
+app.use(cors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173" }));
 app.use(express.json());
+
+const apiKeys = [
+  ["viewer", process.env.VIEWER_API_KEY],
+  ["operator", process.env.OPERATOR_API_KEY],
+  ["admin", process.env.ADMIN_API_KEY]
+].filter(([, key]) => key);
+
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (apiKeys.length !== 3 || new Set(apiKeys.map(([, key]) => key)).size !== 3) {
+      return res.status(503).json({ error: "API access is not configured" });
+    }
+    const supplied = req.get("x-api-key") || "";
+    if (supplied.length > 256) return res.status(401).json({ error: "Invalid API key" });
+    const suppliedBuffer = Buffer.from(supplied);
+    const role = apiKeys.find(([, key]) => {
+      const expected = Buffer.from(key);
+      return suppliedBuffer.length === expected.length && timingSafeEqual(suppliedBuffer, expected);
+    })?.[0];
+    if (!role) return res.status(401).json({ error: "Invalid API key" });
+    if (!allowedRoles.includes(role)) return res.status(403).json({ error: "Insufficient role" });
+    req.role = role;
+    next();
+  };
+}
 
 // Telemetry Service gRPC contract
 const PROTO_PATH = path.join(
@@ -55,19 +81,55 @@ async function queryEndpoint(res, sql, params = []) {
   }
 }
 
-app.get("/api/fleet", (req, res) => queryEndpoint(res,
+app.get("/api/fleet", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,
   `SELECT f.*, t.altitude_m, t.recorded_at AS last_seen
    FROM v_fleet_status f LEFT JOIN v_latest_telemetry t ON t.drone_id = f.id
    ORDER BY f.id`));
 
-app.get("/api/missions", (req, res) => queryEndpoint(res,
+app.get("/api/missions", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,
   "SELECT * FROM v_mission_summary ORDER BY created_at DESC LIMIT 100"));
 
-app.get("/api/alerts", (req, res) => queryEndpoint(res,
+app.get("/api/alerts", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,
   "SELECT * FROM v_open_alerts ORDER BY raised_at DESC LIMIT 100"));
 
+app.get("/api/users", requireRole("admin"), (req, res) => queryEndpoint(res,
+  "SELECT * FROM v_users_masked ORDER BY id"));
+
+function validId(value) {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+app.post("/api/missions/:id/assign", requireRole("operator", "admin"), async (req, res) => {
+  const missionId = validId(req.params.id);
+  const droneId = validId(req.body.droneId);
+  const operatorId = validId(req.body.operatorId);
+  if (!missionId || !droneId || !operatorId) {
+    return res.status(400).json({ error: "Valid IDs are required" });
+  }
+  try {
+    await pool.query("CALL assign_drone($1, $2, $3)", [missionId, droneId, operatorId]);
+    res.status(204).end();
+  } catch (error) {
+    console.error("Mission assignment failed:", error);
+    res.status(409).json({ error: "Mission assignment failed" });
+  }
+});
+
+app.post("/api/missions/:id/complete", requireRole("operator", "admin"), async (req, res) => {
+  const missionId = validId(req.params.id);
+  if (!missionId) return res.status(400).json({ error: "Valid mission ID is required" });
+  try {
+    await pool.query("CALL complete_mission($1)", [missionId]);
+    res.status(204).end();
+  } catch (error) {
+    console.error("Mission completion failed:", error);
+    res.status(409).json({ error: "Mission completion failed" });
+  }
+});
+
 // Get UAV data through gRPC
-app.get("/api/drones", (req, res) => {
+app.get("/api/drones", requireRole("viewer", "operator", "admin"), (req, res) => {
   const deadline = new Date(Date.now() + 3000);
 
   telemetryClient.GetDrones({}, { deadline }, (error, response) => {
