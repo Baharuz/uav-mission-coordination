@@ -24,14 +24,18 @@ connections. Configure distinct passwords and keep them outside Git.
 
 Performance demonstration:
 
-```sql
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT * FROM telemetry WHERE drone_id = 1 ORDER BY recorded_at DESC LIMIT 20;
+```sh
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/005_performance_demo.sql
 ```
 
-`telemetry_drone_time_idx` supports this query; the partial `alerts_open_idx`
-supports the open-alert list. Small demo data may lead PostgreSQL to prefer a
-sequential scan, so compare plans after loading representative data.
+The script inserts 100,000 telemetry rows and 20,000 alerts inside a
+transaction, runs `EXPLAIN (ANALYZE, BUFFERS)` for a latest-telemetry lookup,
+forces a sequential scan for comparison, then checks the partial open-alert
+index. `ROLLBACK` removes all generated rows. Compare the scan type, execution
+time, and buffer reads. Timings vary by machine and cache state; the forced
+sequential scan is a demonstration, not a claim about PostgreSQL's natural
+choice on every dataset.
+One measured run is recorded in [`performance-results.md`](performance-results.md).
 
 Procedure examples:
 
