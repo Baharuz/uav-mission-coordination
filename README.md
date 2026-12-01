@@ -2,6 +2,9 @@
 
 Vue dashboard, Node API gateway, gRPC telemetry demo, and PostgreSQL mission database.
 
+For the database course presentation, use the
+[slide content](docs/presentation-content.md) and [live demo runbook](docs/demo-runbook.md).
+
 ## Run the database-backed dashboard
 
 Install PostgreSQL and create a database named `uav_missions`. From the repository
