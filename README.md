@@ -49,3 +49,39 @@ keys demonstrate role separation; individual user login and audit trails are
 not implemented.
 The existing `/api/drones` gRPC endpoint remains a separate telemetry demo and
 requires `node services/telemetry-service/server.js`.
+
+## Live Gazebo telemetry
+
+Start the PostgreSQL-backed dashboard as above. With Gazebo Sim installed, run
+the following from the repository root in a Bash terminal:
+
+```sh
+export GZ_PARTITION=uav-telemetry-demo
+gz sim -s -r simulation/telemetry.sdf
+```
+
+In a second terminal, start the subscriber. It uses the gateway's local
+`.env` and writes about one altitude sample per second for the seeded
+`UAV-001` airframe.
+
+```sh
+export GZ_PARTITION=uav-telemetry-demo
+cd services/api-gateway
+node gazebo-telemetry.js
+```
+
+The fleet table refreshes automatically and shows the latest altitude and
+timestamp. The demo uses the stored battery percentage and leaves geographic
+coordinates empty because the simulation publishes local odometry.
+Set `GAZEBO_DRONE_SERIAL` to select a different existing airframe or
+`GAZEBO_ODOMETRY_TOPIC` to subscribe to a different topic.
+
+To see the altitude change, publish a short climb in a third terminal and
+then stop the simulated model:
+
+```sh
+export GZ_PARTITION=uav-telemetry-demo
+gz topic -t /model/demo_uav/cmd_vel -m gz.msgs.Twist -p 'linear {z:0.25}'
+sleep 3
+gz topic -t /model/demo_uav/cmd_vel -m gz.msgs.Twist -p 'linear {z:0}'
+```

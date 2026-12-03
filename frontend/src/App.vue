@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import axios from 'axios'
 
 const api = import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -11,6 +11,8 @@ const loading = ref(false)
 const loaded = ref(false)
 const error = ref('')
 const updatedAt = ref(null)
+let requestController
+let refreshTimer
 
 const activeDrones = computed(() => drones.value.filter(drone => drone.status === 'active').length)
 const activeMissions = computed(() => missions.value.filter(mission => mission.status === 'active').length)
@@ -20,37 +22,59 @@ const criticalAlerts = computed(() => alerts.value.filter(alert => alert.severit
 const statusText = { active: 'Aktif', idle: 'Hazır', maintenance: 'Bakımda', planned: 'Planlandı', completed: 'Tamamlandı', cancelled: 'İptal' }
 const severityText = { critical: 'Kritik', warning: 'Uyarı', info: 'Bilgi' }
 
-function formatTime(value) {
+function formatTime(value, precise = false) {
   if (!value) return '—'
-  return new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value))
+  return new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: precise ? 'medium' : 'short' }).format(new Date(value))
 }
 
 async function loadDashboard() {
-  if (!apiKey.value.trim()) return
+  if (loading.value || !apiKey.value.trim()) return
+  clearTimeout(refreshTimer)
+  const controller = new AbortController()
+  requestController = controller
   loading.value = true
   error.value = ''
   try {
-    const config = { headers: { 'x-api-key': apiKey.value.trim() } }
+    const config = { headers: { 'x-api-key': apiKey.value.trim() }, signal: controller.signal, timeout: 5000 }
     const [fleet, missionList, alertList] = await Promise.all([
       axios.get(`${api}/api/fleet`, config),
       axios.get(`${api}/api/missions`, config),
       axios.get(`${api}/api/alerts`, config)
     ])
+    if (controller.signal.aborted) return
     drones.value = fleet.data
     missions.value = missionList.data
     alerts.value = alertList.data
     loaded.value = true
     updatedAt.value = new Date()
   } catch (requestError) {
-    if (requestError.response?.status === 401) error.value = 'Erişim anahtarı geçersiz.'
+    if (controller.signal.aborted) return
+    if (requestError.response?.status === 401) {
+      lockDashboard()
+      error.value = 'Erişim anahtarı geçersiz.'
+    }
     else if (requestError.response?.status === 503) error.value = 'Veritabanı bağlantısı şu anda kullanılamıyor.'
     else error.value = 'Veriler yüklenemedi. API bağlantısını kontrol edin.'
   } finally {
-    loading.value = false
+    if (requestController === controller) {
+      loading.value = false
+      requestController = undefined
+      if (loaded.value) refreshTimer = setTimeout(loadDashboard, 1000)
+    }
   }
 }
 
+function stopRefresh() {
+  clearTimeout(refreshTimer)
+  requestController?.abort()
+  requestController = undefined
+  loading.value = false
+}
+
+onUnmounted(stopRefresh)
+
 function lockDashboard() {
+  stopRefresh()
   apiKey.value = ''
   drones.value = []
   missions.value = []
@@ -79,7 +103,7 @@ function lockDashboard() {
       <header class="topbar">
         <div class="breadcrumb">OPERASYONLAR <span>/</span> GENEL BAKIŞ</div>
         <div class="top-actions">
-          <span v-if="loaded" class="updated">Son güncelleme: {{ formatTime(updatedAt) }}</span>
+          <span v-if="loaded" class="updated">Son güncelleme: {{ formatTime(updatedAt, true) }}</span>
           <button v-if="loaded" class="ghost-button" type="button" :disabled="loading" @click="loadDashboard">{{ loading ? 'Yükleniyor…' : '↻ Yenile' }}</button>
           <button v-if="loaded" class="ghost-button" type="button" @click="lockDashboard">Çıkış</button>
         </div>
@@ -133,7 +157,7 @@ function lockDashboard() {
         <section id="fleet" class="panel fleet-panel" aria-labelledby="fleet-title">
           <div class="panel-heading"><div><span class="panel-kicker">HAVA ARAÇLARI</span><h2 id="fleet-title">Filo durumu</h2></div><span class="count-pill">{{ drones.length }} İHA</span></div>
           <div v-if="drones.length" class="table-wrap"><table><thead><tr><th>HAVA ARACI</th><th>MODEL</th><th>DURUM</th><th>BATARYA</th><th>SON İRTİFA</th><th>SON SİNYAL</th></tr></thead><tbody>
-            <tr v-for="drone in drones" :key="drone.id"><td><span class="drone-icon">◇</span><span class="drone-name">{{ drone.name }}<small>{{ drone.serial_number }}</small></span></td><td>{{ drone.model }}</td><td><span class="status" :class="drone.status">{{ statusText[drone.status] || drone.status }}</span></td><td><div class="battery"><span>{{ drone.battery_percent }}%</span><span class="battery-track"><i :style="{ width: `${drone.battery_percent}%` }" :class="{ low: drone.battery_percent < 20 }"></i></span></div></td><td>{{ drone.altitude_m == null ? '—' : `${drone.altitude_m} m` }}</td><td>{{ formatTime(drone.last_seen) }}</td></tr>
+            <tr v-for="drone in drones" :key="drone.id"><td><span class="drone-icon">◇</span><span class="drone-name">{{ drone.name }}<small>{{ drone.serial_number }}</small></span></td><td>{{ drone.model }}</td><td><span class="status" :class="drone.status">{{ statusText[drone.status] || drone.status }}</span></td><td><div class="battery"><span>{{ drone.battery_percent }}%</span><span class="battery-track"><i :style="{ width: `${drone.battery_percent}%` }" :class="{ low: drone.battery_percent < 20 }"></i></span></div></td><td>{{ drone.altitude_m == null ? '—' : `${drone.altitude_m} m` }}</td><td>{{ formatTime(drone.last_seen, true) }}</td></tr>
           </tbody></table></div>
           <p v-else class="empty-state">Kayıtlı İHA yok.</p>
         </section>
