@@ -14,6 +14,7 @@ root, execute the SQL files in order:
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/001_schema.sql
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/002_logic.sql
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/003_seed.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/007_px4_telemetry.sql
 ```
 
 Create a restricted `uav_app` login with a private password, then apply
@@ -50,38 +51,49 @@ not implemented.
 The existing `/api/drones` gRPC endpoint remains a separate telemetry demo and
 requires `node services/telemetry-service/server.js`.
 
-## Live Gazebo telemetry
+## Live telemetry from PX4 SITL
 
-Start the PostgreSQL-backed dashboard as above. With Gazebo Sim installed, run
-the following from the repository root in a Bash terminal:
+The single-vehicle demo uses the PX4 x500 model in Gazebo Harmonic.
+For an existing database, apply `database/007_px4_telemetry.sql` as its
+owner before starting the updated gateway. This migration preserves the
+existing drone and telemetry records.
 
-```sh
-export GZ_PARTITION=uav-telemetry-demo
-gz sim -s -r simulation/telemetry.sdf
-```
-
-In a second terminal, start the subscriber. It uses the gateway's local
-`.env` and writes about one altitude sample per second for the seeded
-`UAV-001` airframe.
+Start PX4 SITL from the PX4-Autopilot checkout. See the
+[PX4 Gazebo setup](https://docs.px4.io/main/en/sim_gazebo_gz/index.html).
 
 ```sh
-export GZ_PARTITION=uav-telemetry-demo
-cd services/api-gateway
-node gazebo-telemetry.js
+HEADLESS=1 make px4_sitl gz_x500
 ```
 
-The fleet table refreshes automatically and shows the latest altitude and
-timestamp. The demo uses the stored battery percentage and leaves geographic
-coordinates empty because the simulation publishes local odometry.
-Set `GAZEBO_DRONE_SERIAL` to select a different existing airframe or
-`GAZEBO_ODOMETRY_TOPIC` to subscribe to a different topic.
-
-To see the altitude change, publish a short climb in a third terminal and
-then stop the simulated model:
+From this repository, install the subscriber dependencies with Python 3.11+
+and start the service:
 
 ```sh
-export GZ_PARTITION=uav-telemetry-demo
-gz topic -t /model/demo_uav/cmd_vel -m gz.msgs.Twist -p 'linear {z:0.25}'
-sleep 3
-gz topic -t /model/demo_uav/cmd_vel -m gz.msgs.Twist -p 'linear {z:0}'
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r services/telemetry-service/px4-telemetry-requirements.txt
+python services/telemetry-service/px4_telemetry.py --serial UAV-001
 ```
+
+The default address is `udpin://127.0.0.1:14540`. Override it with
+`--address` when PX4 uses a different local port. The serial must already
+exist in PostgreSQL. The subscriber requires MAVLink system ID 1 by default.
+Use `--system-id` if the SITL instance uses a different ID. Use one subscriber for the selected serial, and keep
+the direct Gazebo demo writer stopped for that record.
+
+The subscriber uses the gateway's `.env` or an exported `DATABASE_URL`.
+It records latitude, longitude, relative altitude and battery about once
+per second, and updates the drone's battery and flight state in the same
+database statement. The fleet table refreshes automatically. Disconnecting
+PX4 or stopping the subscriber leaves the last sample visible and switches
+the connection status to **Bağlantı kesildi** after at most about six seconds
+plus the next panel refresh.
+
+For the single-vehicle demo, wait for PX4's ready message before using
+`commander takeoff` in the SITL console. The x500 battery depletes while
+airborne according to PX4's simulator settings. See
+[PX4 simulated battery behavior](https://docs.px4.io/main/en/simulation/failsafes.html#low-battery).
+
+The original direct Gazebo smoke demo remains available via
+`simulation/telemetry.sdf` and `services/api-gateway/gazebo-telemetry.js`.
+It uses Gazebo odometry without the PX4 SITL runtime.

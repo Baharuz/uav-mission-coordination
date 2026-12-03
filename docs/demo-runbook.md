@@ -13,6 +13,7 @@ Git'e eklemeyin; `.env` zaten yok sayılır.
    psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f database/001_schema.sql
    psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f database/002_logic.sql
    psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f database/003_seed.sql
+   psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f database/007_px4_telemetry.sql
    ```
 
 3. `psql -U postgres -d uav_missions` içinde rolleri oluşturun ve şifreleri
