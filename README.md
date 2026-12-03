@@ -97,3 +97,67 @@ airborne according to PX4's simulator settings. See
 The original direct Gazebo smoke demo remains available via
 `simulation/telemetry.sdf` and `services/api-gateway/gazebo-telemetry.js`.
 It uses Gazebo odometry without the PX4 SITL runtime.
+
+### Three vehicles with the same live telemetry flow
+
+Stop the old single-vehicle subscriber before starting the fleet launcher.
+Keep the gateway, dashboard and migration `007` as they are. The three drone
+serials from `003_seed.sql` must already exist. No new migration is needed.
+The demo's `UAV-003` model label is seeded as `Fixed Wing`; when using three
+x500s, that descriptive label can be updated separately to `Quadcopter`.
+
+| PX4 instance | MAVLink system ID | Subscriber UDP port | Database serial |
+|---|---|---|---|
+| 0 | 1 | 14540 | UAV-001 |
+| 1 | 2 | 14541 | UAV-002 |
+| 2 | 3 | 14542 | UAV-003 |
+
+Use the existing first vehicle (`HEADLESS=1 make px4_sitl gz_x500`, instance 0).
+Once Gazebo is running, open two more terminals in **PX4-Autopilot** and run
+one command in each. Different spawn positions keep the vehicles apart:
+
+```sh
+PX4_GZ_STANDALONE=1 PX4_SYS_AUTOSTART=4001 PX4_GZ_MODEL_POSE="3,0" PX4_SIM_MODEL=gz_x500 ./build/px4_sitl_default/bin/px4 -i 1
+```
+
+```sh
+PX4_GZ_STANDALONE=1 PX4_SYS_AUTOSTART=4001 PX4_GZ_MODEL_POSE="0,3" PX4_SIM_MODEL=gz_x500 ./build/px4_sitl_default/bin/px4 -i 2
+```
+
+These follow [PX4's multi-vehicle startup instructions](https://docs.px4.io/main/en/sim_gazebo_gz/multi_vehicle_simulation).
+The mapping above assumes default PX4 SITL IDs and offboard ports. If parameters
+were previously changed, check `param show MAV_SYS_ID` and `mavlink status`
+in each PX4 console. Each reader checks the received system ID before writing.
+For custom ports/IDs, run `px4_telemetry.py` separately with its existing
+`--serial`, `--system-id` and `--address` options instead of the launcher.
+
+In this repository, with the existing Python environment activated, run:
+
+```sh
+python services/telemetry-service/px4_fleet.py
+```
+
+This starts three independent copies of the proven subscriber. Each keeps its
+own MAVSDK instance, connection state and database connection. If a reader
+exits, only that reader is restarted after five seconds. Ctrl+C stops all
+readers and lets them mark their own records disconnected. Do not also run
+the old subscriber or direct Gazebo writer for these serials.
+
+Acceptance check on the simulator machine:
+
+1. Open the fleet table: all three rows should receive recent samples.
+2. In one PX4 console, wait for readiness, then run `commander takeoff`.
+   Only the matching row's in-air status and altitude should change.
+3. Stop just that PX4 instance: only its row should become disconnected;
+   its last measurement time should remain visible while the other two update.
+4. Restart that instance with the same ID and port: its samples should resume.
+5. Stop the launcher: all three rows should become disconnected.
+
+The process isolation/restart/shutdown test needs only Python 3.11+:
+
+```sh
+python -m unittest discover -s services/telemetry-service/tests -v
+```
+
+It uses temporary stand-in subscriber processes; it does not replace the live
+three-vehicle acceptance check above.
