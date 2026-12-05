@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <f:GetFleetResponse>
+      <f:drone>
+        <f:id>1</f:id>
+        <f:serialNumber>UAV-001</f:serialNumber>
+        <f:name>UAV-01</f:name>
+        <f:model>Quadcopter</f:model>
+        <f:status>active</f:status>
+        <f:batteryPercent>85</f:batteryPercent>
+        <f:available>false</f:available>
+        <f:latitude>41.008200</f:latitude>
+        <f:longitude>28.978400</f:longitude>
+        <f:altitudeM>120.00</f:altitudeM>
+        <f:lastSeen>2026-12-05T23:42:48.337Z</f:lastSeen>
+      </f:drone>
+      <f:drone>
+        <f:id>2</f:id>
+        <f:serialNumber>UAV-002</f:serialNumber>
+        <f:name>UAV-02</f:name>
+        <f:model>Quadcopter</f:model>
+        <f:status>idle</f:status>
+        <f:batteryPercent>62</f:batteryPercent>
+        <f:available>true</f:available>
+      </f:drone>
+      <f:drone>
+        <f:id>3</f:id>
+        <f:serialNumber>UAV-003</f:serialNumber>
+        <f:name>UAV-03</f:name>
+        <f:model>Fixed Wing</f:model>
+        <f:status>idle</f:status>
+        <f:batteryPercent>94</f:batteryPercent>
+        <f:available>true</f:available>
+      </f:drone>
+    </f:GetFleetResponse>
+  </soap:Body>
+</soap:Envelope>

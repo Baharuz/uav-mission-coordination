@@ -82,8 +82,14 @@ async function queryEndpoint(res, sql, params = []) {
 }
 
 app.get("/api/fleet", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,
-  `SELECT f.*, t.altitude_m, t.recorded_at AS last_seen
-   FROM v_fleet_status f LEFT JOIN v_latest_telemetry t ON t.drone_id = f.id
+  `SELECT f.*, t.latitude, t.longitude, t.altitude_m,
+     CASE WHEN d.px4_connected IS NULL THEN t.recorded_at ELSE d.px4_last_seen END AS last_seen,
+     d.px4_in_air AS in_air,
+     CASE WHEN d.px4_connected IS NULL THEN NULL
+          ELSE d.px4_connected AND COALESCE(d.px4_last_seen > now() - interval '6 seconds', false)
+     END AS connected
+   FROM v_fleet_status f JOIN drones d ON d.id = f.id
+   LEFT JOIN v_latest_telemetry t ON t.drone_id = f.id
    ORDER BY f.id`));
 
 app.get("/api/missions", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,

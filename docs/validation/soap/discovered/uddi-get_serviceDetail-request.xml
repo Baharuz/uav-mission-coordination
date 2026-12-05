@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <get_serviceDetail xmlns="urn:uddi-org:api_v3">
+      <serviceKey>uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c</serviceKey>
+    </get_serviceDetail>
+  </soap:Body>
+</soap:Envelope>

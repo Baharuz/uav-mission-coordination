@@ -1,0 +1,53 @@
+İHA Görev Koordinasyonu | PostgreSQL doğrulaması
+6 Aralık 2026
+
+Dal: gazebo-live-telemetry @ 244ad7527a60b4b4f12c845dfc6d8e2bfd74a4ab
+Sunucu: 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+Kaynak: uav_validation_source | Geri yükleme: uav_validation_restore | Yerel port: 55433
+
+Aynı cluster içinde ayrı iki veritabanı kullanıldı. Test yalnızca örnek veriyi içerir.
+001, 002, 003, 004 ve 007 başarıyla uygulandı. 004 öncesinde iki giriş rolü oluşturuldu.
+uav_app TCP ile bağlandı, yazdı ve değişiklik geri alındı. uav_viewer view okudu, yazamadı.
+Her iki veritabanında aynı yetki kontrolleri çalıştı.
+
+Yedekleme: pg_dump -Fc -f iha-ornek-veritabani.dump uav_validation_source
+Geri yükleme: pg_restore --exit-on-error -d uav_validation_restore iha-ornek-veritabani.dump
+Sonuç: 8 tablonun satır sayıları ve 2 sorgunun çıktıları birebir eşleşti.
+pg_dump cluster rollerini paketlemez. Başka bir cluster üzerinde rolleri önce oluşturun.
+SHA-256: ab4b98bd26db508cc0aff13df019640dc74721ccbe83aa7cc0bd5d76c50eb0aa
+
+Tablo                      Kaynak Geri yüklenen
+alerts                          1            1
+drones                          3            3
+mission_assignments             1            1
+missions                        1            1
+roles                           3            3
+telemetry                       1            1
+users                           2            2
+waypoints                       2            2
+
+SORGU 1 - Filo ve son telemetri
+SORGU 2 - Görev başına İHA ve rota noktası sayıları
+Sorgular sırasıyla aşağıda gösterilmektedir. Boş alanlar NULL değerlerdir.
+
+ serial_number |  name  | status | fleet_battery_percent | measured_battery_percent | altitude_m |          last_seen           
+---------------+--------+--------+-----------------------+--------------------------+------------+------------------------------
+ UAV-001       | UAV-01 | active |                    85 |                       85 |     120.00 | 2026-12-06 02:42:48.33772+03
+ UAV-002       | UAV-02 | idle   |                    62 |                          |            | 
+ UAV-003       | UAV-03 | idle   |                    94 |                          |            | 
+(3 rows)
+
+ mission_id |    mission_name     | status | drone_count | waypoint_count 
+------------+---------------------+--------+-------------+----------------
+          1 | North sector survey | active |           1 |              2
+(1 row)
+
+
+API doğrulaması
+/api/fleet kaynakta ve geri yüklenen veritabanında HTTP 200 verdi.
+Üç İHA kaydı birebir eşleşti.
+
+Sunum
+Zorunlu PowerPoint şablonu hazır olmadığı için Adım 11 ertelendi.
+GitHub deposu oturum ve API anahtarı olmadan HTTP 200 yanıtı verdi.
+https://github.com/Baharuz/uav-mission-coordination

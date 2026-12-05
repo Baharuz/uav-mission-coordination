@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <find_service xmlns="urn:uddi-org:api_v3">
+      <findQualifiers>
+        <findQualifier>uddi:uddi.org:findqualifier:exactmatch</findQualifier>
+      </findQualifiers>
+      <name>ATLAS Fleet SOAP v1</name>
+    </find_service>
+  </soap:Body>
+</soap:Envelope>

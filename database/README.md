@@ -24,6 +24,19 @@ The gateway additionally checks viewer, operator, and admin API keys before
 accessing data. Database roles remain the enforcement layer for direct SQL
 connections. Configure distinct passwords and keep them outside Git.
 
+### Additional database and course demos
+
+After `004_permissions.sql`, apply `007_px4_telemetry.sql` for the PX4
+gateway, `008_mission_status_history.sql` for the mission history trigger,
+and `009_telemetry_event_id.sql` for the RabbitMQ consumer as the database
+owner. The RabbitMQ Compose demo initializes its own seeded database and
+only needs migrations 001, 002, 003, and 009.
+
+Run [the transaction and procedure demo](examples/iha-transaction-procedure-demo.sql)
+on an isolated seeded test database after migrations 004 and 008. Compare
+[the fleet and mission queries](examples/iha-karmasik-sorgular.sql) with the
+[restore verification](../docs/validation/iha-veritabani-dogrulama.txt).
+
 Performance demonstration:
 
 ```sh

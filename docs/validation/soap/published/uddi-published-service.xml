@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ns2:businessService xmlns:ns2="urn:uddi-org:api_v3" xmlns:ns11="urn:uddi-org:policy_v3_instanceParms" xmlns:ns10="urn:uddi-org:vs_v3" xmlns:ns9="urn:uddi-org:subr_v3" xmlns:ns8="urn:uddi-org:policy_v3" xmlns:ns7="urn:uddi-org:vscache_v3" xmlns:ns6="urn:uddi-org:custody_v3" xmlns:ns5="urn:uddi-org:repl_v3" xmlns:ns4="urn:uddi-org:sub_v3" xmlns:ns3="http://www.w3.org/2000/09/xmldsig#" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" serviceKey="uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c" businessKey="uddi:juddi.apache.org:f6f2a057-3c42-4e69-8f98-a973d10c67ea">
+  <ns2:name>ATLAS Fleet SOAP v1</ns2:name>
+  <ns2:bindingTemplates>
+    <ns2:bindingTemplate bindingKey="uddi:juddi.apache.org:3687031e-daed-4fce-bff2-38dfbad02794">
+      <ns2:accessPoint useType="endPoint">http://127.0.0.1:8081/soap/fleet</ns2:accessPoint>
+      <ns2:tModelInstanceDetails>
+        <ns2:tModelInstanceInfo tModelKey="uddi:juddi.apache.org:a912724b-ecdd-4f0f-9cf0-d03937ae099a"/>
+      </ns2:tModelInstanceDetails>
+    </ns2:bindingTemplate>
+  </ns2:bindingTemplates>
+</ns2:businessService>
