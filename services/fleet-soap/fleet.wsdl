@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  xmlns:f="urn:uav:mission-coordination:fleet:v1"
+  name="FleetService" targetNamespace="urn:uav:mission-coordination:fleet:v1">
+  <wsdl:documentation>
+    Read-only fleet backed by GET /api/fleet. Supply the viewer, operator or admin key
+    in the HTTP x-api-key header. This key is not part of the SOAP XML.
+  </wsdl:documentation>
+  <wsdl:types>
+    <xs:schema targetNamespace="urn:uav:mission-coordination:fleet:v1" elementFormDefault="qualified">
+      <xs:element name="GetFleetRequest">
+        <xs:complexType/>
+      </xs:element>
+      <xs:complexType name="Drone">
+        <xs:sequence>
+          <xs:element name="id" type="xs:positiveInteger"/>
+          <xs:element name="serialNumber" type="xs:string"/>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="model" type="xs:string"/>
+          <xs:element name="status" type="xs:string"/>
+          <xs:element name="batteryPercent" type="xs:unsignedByte"/>
+          <xs:element name="available" type="xs:boolean"/>
+          <xs:element name="latitude" type="xs:decimal" minOccurs="0"/>
+          <xs:element name="longitude" type="xs:decimal" minOccurs="0"/>
+          <xs:element name="altitudeM" type="xs:decimal" minOccurs="0"/>
+          <xs:element name="lastSeen" type="xs:dateTime" minOccurs="0"/>
+          <xs:element name="inAir" type="xs:boolean" minOccurs="0"/>
+          <xs:element name="connected" type="xs:boolean" minOccurs="0"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="GetFleetResponse">
+        <xs:complexType><xs:sequence>
+          <xs:element name="drone" type="f:Drone" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="FleetFault">
+        <xs:complexType><xs:sequence>
+          <xs:element name="code" type="xs:string"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="GetFleetInput"><wsdl:part name="body" element="f:GetFleetRequest"/></wsdl:message>
+  <wsdl:message name="GetFleetOutput"><wsdl:part name="body" element="f:GetFleetResponse"/></wsdl:message>
+  <wsdl:message name="FleetFaultMessage"><wsdl:part name="detail" element="f:FleetFault"/></wsdl:message>
+  <wsdl:portType name="FleetPortType">
+    <wsdl:operation name="GetFleet">
+      <wsdl:input message="f:GetFleetInput"/>
+      <wsdl:output message="f:GetFleetOutput"/>
+      <wsdl:fault name="FleetFault" message="f:FleetFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="FleetSoapBinding" type="f:FleetPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetFleet">
+      <soap:operation soapAction="urn:uav:mission-coordination:fleet:v1/GetFleet"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="FleetFault"><soap:fault name="FleetFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="FleetService">
+    <wsdl:port name="FleetSoapPort" binding="f:FleetSoapBinding">
+      <soap:address location="http://127.0.0.1:8081/soap/fleet"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

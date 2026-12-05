@@ -1,0 +1,64 @@
+x-worker: &worker
+  build: .
+  environment:
+    RABBITMQ_HOST: rabbitmq
+    RABBITMQ_USER: ${RABBITMQ_USER:-telemetry}
+    RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    POSTGRES_HOST: postgres
+    POSTGRES_DB: uav_missions
+    POSTGRES_USER: ${POSTGRES_USER:-uav_demo}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+    postgres:
+      condition: service_healthy
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    hostname: telemetry-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-telemetry}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: uav_missions
+      POSTGRES_USER: ${POSTGRES_USER:-uav_demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../../database/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ../../database/002_logic.sql:/docker-entrypoint-initdb.d/002_logic.sql:ro
+      - ../../database/003_seed.sql:/docker-entrypoint-initdb.d/003_seed.sql:ro
+      - ../../database/009_telemetry_event_id.sql:/docker-entrypoint-initdb.d/009_telemetry_event_id.sql:ro
+
+  consumer:
+    <<: *worker
+    restart: on-failure
+    command: ["python", "-u", "telemetry_queue.py", "consume"]
+
+  tools:
+    <<: *worker
+    profiles: ["tools"]
+    command: ["python", "-u", "verify.py"]
+
+volumes:
+  rabbit_data:
+  pg_data:

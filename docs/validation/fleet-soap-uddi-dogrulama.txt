@@ -1,0 +1,237 @@
+ATLAS Filo SOAP / WSDL / UDDI doğrulama kaydı
+
+Arka uç: mevcut Node Gateway ve PostgreSQL 16.15, uav_validation_source.
+Kayıtçı: Apache jUDDI 3.3.10 / Tomcat 9.0.112, yerel port 8380.
+Sözleşme: WSDL 1.1 + SOAP 1.1 document/literal, GetFleet.
+WSDL: http://127.0.0.1:8081/soap/fleet?wsdl
+SOAP: http://127.0.0.1:8081/soap/fleet
+
+1. Doğrudan WSDL çağrısı: HTTP 200, XSD doğrulaması geçti, 3 İHA.
+   Seri no, pil ve irtifa değerleri /api/fleet yanıtıyla eşleşti.
+2. Şema dışı istek: HTTP 500, soap:Client, InvalidRequest.
+3. Anahtarsız istek: HTTP 500, soap:Client, AccessDenied.
+4. UDDI yayını: get_authToken → save_business → save_tModel → save_service.
+   serviceKey: uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c
+   tModelKey: uddi:juddi.apache.org:a912724b-ecdd-4f0f-9cf0-d03937ae099a
+5. UDDI keşfi: find_service → get_serviceDetail → get_tModelDetail.
+   Binding accessPoint ile WSDL soap:address eşleşti.
+   Keşfedilen adres üzerinden HTTP 200, 3 İHA ve aynı SOAP yanıtı doğrulandı.
+6. Kökene izin verilmediğinde istemci WSDL’yi indirmeden çağrıyı reddetti.
+
+Aşağıdaki XML kayıtlarında erişim anahtarı ve UDDI yetkilendirme
+mesajları yer almıyor.
+
+--- direct/fleet-request.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <f:GetFleetRequest/>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- direct/fleet-response.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <f:GetFleetResponse>
+      <f:drone>
+        <f:id>1</f:id>
+        <f:serialNumber>UAV-001</f:serialNumber>
+        <f:name>UAV-01</f:name>
+        <f:model>Quadcopter</f:model>
+        <f:status>active</f:status>
+        <f:batteryPercent>85</f:batteryPercent>
+        <f:available>false</f:available>
+        <f:latitude>41.008200</f:latitude>
+        <f:longitude>28.978400</f:longitude>
+        <f:altitudeM>120.00</f:altitudeM>
+        <f:lastSeen>2026-12-05T23:42:48.337Z</f:lastSeen>
+      </f:drone>
+      <f:drone>
+        <f:id>2</f:id>
+        <f:serialNumber>UAV-002</f:serialNumber>
+        <f:name>UAV-02</f:name>
+        <f:model>Quadcopter</f:model>
+        <f:status>idle</f:status>
+        <f:batteryPercent>62</f:batteryPercent>
+        <f:available>true</f:available>
+      </f:drone>
+      <f:drone>
+        <f:id>3</f:id>
+        <f:serialNumber>UAV-003</f:serialNumber>
+        <f:name>UAV-03</f:name>
+        <f:model>Fixed Wing</f:model>
+        <f:status>idle</f:status>
+        <f:batteryPercent>94</f:batteryPercent>
+        <f:available>true</f:available>
+      </f:drone>
+    </f:GetFleetResponse>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- direct/invalid-request.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <f:GetFleetRequest>
+      <f:unexpected>invalid request</f:unexpected>
+    </f:GetFleetRequest>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- direct/invalid-response.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>soap:Client</faultcode>
+      <faultstring>Expected an empty GetFleetRequest and its SOAPAction.</faultstring>
+      <detail>
+        <f:FleetFault>
+          <f:code>InvalidRequest</f:code>
+        </f:FleetFault>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- direct/unauthenticated-response.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>soap:Client</faultcode>
+      <faultstring>A valid fleet API key is required.</faultstring>
+      <detail>
+        <f:FleetFault>
+          <f:code>AccessDenied</f:code>
+        </f:FleetFault>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- published/uddi-published-service.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<ns2:businessService xmlns:ns2="urn:uddi-org:api_v3" xmlns:ns11="urn:uddi-org:policy_v3_instanceParms" xmlns:ns10="urn:uddi-org:vs_v3" xmlns:ns9="urn:uddi-org:subr_v3" xmlns:ns8="urn:uddi-org:policy_v3" xmlns:ns7="urn:uddi-org:vscache_v3" xmlns:ns6="urn:uddi-org:custody_v3" xmlns:ns5="urn:uddi-org:repl_v3" xmlns:ns4="urn:uddi-org:sub_v3" xmlns:ns3="http://www.w3.org/2000/09/xmldsig#" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" serviceKey="uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c" businessKey="uddi:juddi.apache.org:f6f2a057-3c42-4e69-8f98-a973d10c67ea">
+  <ns2:name>ATLAS Fleet SOAP v1</ns2:name>
+  <ns2:bindingTemplates>
+    <ns2:bindingTemplate bindingKey="uddi:juddi.apache.org:3687031e-daed-4fce-bff2-38dfbad02794">
+      <ns2:accessPoint useType="endPoint">http://127.0.0.1:8081/soap/fleet</ns2:accessPoint>
+      <ns2:tModelInstanceDetails>
+        <ns2:tModelInstanceInfo tModelKey="uddi:juddi.apache.org:a912724b-ecdd-4f0f-9cf0-d03937ae099a"/>
+      </ns2:tModelInstanceDetails>
+    </ns2:bindingTemplate>
+  </ns2:bindingTemplates>
+</ns2:businessService>
+
+
+--- published/uddi-published-tmodel.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<ns2:tModel xmlns:ns2="urn:uddi-org:api_v3" xmlns:ns11="urn:uddi-org:policy_v3_instanceParms" xmlns:ns10="urn:uddi-org:vs_v3" xmlns:ns9="urn:uddi-org:subr_v3" xmlns:ns8="urn:uddi-org:policy_v3" xmlns:ns7="urn:uddi-org:vscache_v3" xmlns:ns6="urn:uddi-org:custody_v3" xmlns:ns5="urn:uddi-org:repl_v3" xmlns:ns4="urn:uddi-org:sub_v3" xmlns:ns3="http://www.w3.org/2000/09/xmldsig#" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" tModelKey="uddi:juddi.apache.org:a912724b-ecdd-4f0f-9cf0-d03937ae099a">
+  <ns2:name>ATLAS FleetSoapBinding v1</ns2:name>
+  <ns2:overviewDoc>
+    <ns2:overviewURL useType="wsdlDeployment">http://127.0.0.1:8081/soap/fleet?wsdl</ns2:overviewURL>
+  </ns2:overviewDoc>
+</ns2:tModel>
+
+
+--- discovered/fleet-request.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <f:GetFleetRequest/>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- discovered/fleet-response.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <f:GetFleetResponse>
+      <f:drone>
+        <f:id>1</f:id>
+        <f:serialNumber>UAV-001</f:serialNumber>
+        <f:name>UAV-01</f:name>
+        <f:model>Quadcopter</f:model>
+        <f:status>active</f:status>
+        <f:batteryPercent>85</f:batteryPercent>
+        <f:available>false</f:available>
+        <f:latitude>41.008200</f:latitude>
+        <f:longitude>28.978400</f:longitude>
+        <f:altitudeM>120.00</f:altitudeM>
+        <f:lastSeen>2026-12-05T23:42:48.337Z</f:lastSeen>
+      </f:drone>
+      <f:drone>
+        <f:id>2</f:id>
+        <f:serialNumber>UAV-002</f:serialNumber>
+        <f:name>UAV-02</f:name>
+        <f:model>Quadcopter</f:model>
+        <f:status>idle</f:status>
+        <f:batteryPercent>62</f:batteryPercent>
+        <f:available>true</f:available>
+      </f:drone>
+      <f:drone>
+        <f:id>3</f:id>
+        <f:serialNumber>UAV-003</f:serialNumber>
+        <f:name>UAV-03</f:name>
+        <f:model>Fixed Wing</f:model>
+        <f:status>idle</f:status>
+        <f:batteryPercent>94</f:batteryPercent>
+        <f:available>true</f:available>
+      </f:drone>
+    </f:GetFleetResponse>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- discovered/uddi-find_service-request.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <find_service xmlns="urn:uddi-org:api_v3">
+      <findQualifiers>
+        <findQualifier>uddi:uddi.org:findqualifier:exactmatch</findQualifier>
+      </findQualifiers>
+      <name>ATLAS Fleet SOAP v1</name>
+    </find_service>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- discovered/uddi-find_service-response.xml ---
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:serviceList xmlns:ns11="urn:uddi-org:policy_v3_instanceParms" xmlns:ns10="urn:uddi-org:vs_v3" xmlns:ns9="urn:uddi-org:subr_v3" xmlns:ns8="urn:uddi-org:policy_v3" xmlns:ns7="urn:uddi-org:vscache_v3" xmlns:ns6="urn:uddi-org:custody_v3" xmlns:ns5="urn:uddi-org:repl_v3" xmlns:ns4="urn:uddi-org:sub_v3" xmlns:ns3="http://www.w3.org/2000/09/xmldsig#" xmlns:ns2="urn:uddi-org:api_v3" truncated="false"><ns2:listDescription><ns2:includeCount>1</ns2:includeCount><ns2:actualCount>1</ns2:actualCount><ns2:listHead>1</ns2:listHead></ns2:listDescription><ns2:serviceInfos><ns2:serviceInfo serviceKey="uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c" businessKey="uddi:juddi.apache.org:f6f2a057-3c42-4e69-8f98-a973d10c67ea"><ns2:name>ATLAS Fleet SOAP v1</ns2:name></ns2:serviceInfo></ns2:serviceInfos></ns2:serviceList></soap:Body></soap:Envelope>
+
+--- discovered/uddi-get_serviceDetail-request.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <get_serviceDetail xmlns="urn:uddi-org:api_v3">
+      <serviceKey>uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c</serviceKey>
+    </get_serviceDetail>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- discovered/uddi-get_serviceDetail-response.xml ---
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:serviceDetail xmlns:ns11="urn:uddi-org:policy_v3_instanceParms" xmlns:ns10="urn:uddi-org:vs_v3" xmlns:ns9="urn:uddi-org:subr_v3" xmlns:ns8="urn:uddi-org:policy_v3" xmlns:ns7="urn:uddi-org:vscache_v3" xmlns:ns6="urn:uddi-org:custody_v3" xmlns:ns5="urn:uddi-org:repl_v3" xmlns:ns4="urn:uddi-org:sub_v3" xmlns:ns3="http://www.w3.org/2000/09/xmldsig#" xmlns:ns2="urn:uddi-org:api_v3"><ns2:businessService serviceKey="uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c" businessKey="uddi:juddi.apache.org:f6f2a057-3c42-4e69-8f98-a973d10c67ea"><ns2:name>ATLAS Fleet SOAP v1</ns2:name><ns2:bindingTemplates><ns2:bindingTemplate bindingKey="uddi:juddi.apache.org:3687031e-daed-4fce-bff2-38dfbad02794" serviceKey="uddi:juddi.apache.org:d9b2244c-3e94-41e2-9d84-40fe4a460a4c"><ns2:accessPoint useType="endPoint">http://127.0.0.1:8081/soap/fleet</ns2:accessPoint><ns2:tModelInstanceDetails><ns2:tModelInstanceInfo tModelKey="uddi:juddi.apache.org:a912724b-ecdd-4f0f-9cf0-d03937ae099a"/></ns2:tModelInstanceDetails></ns2:bindingTemplate></ns2:bindingTemplates></ns2:businessService></ns2:serviceDetail></soap:Body></soap:Envelope>
+
+--- discovered/uddi-get_tModelDetail-request.xml ---
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <get_tModelDetail xmlns="urn:uddi-org:api_v3">
+      <tModelKey>uddi:juddi.apache.org:a912724b-ecdd-4f0f-9cf0-d03937ae099a</tModelKey>
+    </get_tModelDetail>
+  </soap:Body>
+</soap:Envelope>
+
+
+--- discovered/uddi-get_tModelDetail-response.xml ---
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:tModelDetail xmlns:ns11="urn:uddi-org:policy_v3_instanceParms" xmlns:ns10="urn:uddi-org:vs_v3" xmlns:ns9="urn:uddi-org:subr_v3" xmlns:ns8="urn:uddi-org:policy_v3" xmlns:ns7="urn:uddi-org:vscache_v3" xmlns:ns6="urn:uddi-org:custody_v3" xmlns:ns5="urn:uddi-org:repl_v3" xmlns:ns4="urn:uddi-org:sub_v3" xmlns:ns3="http://www.w3.org/2000/09/xmldsig#" xmlns:ns2="urn:uddi-org:api_v3"><ns2:tModel tModelKey="uddi:juddi.apache.org:a912724b-ecdd-4f0f-9cf0-d03937ae099a" deleted="false"><ns2:name>ATLAS FleetSoapBinding v1</ns2:name><ns2:overviewDoc><ns2:overviewURL useType="wsdlDeployment">http://127.0.0.1:8081/soap/fleet?wsdl</ns2:overviewURL></ns2:overviewDoc></ns2:tModel></ns2:tModelDetail></soap:Body></soap:Envelope>

@@ -1,0 +1,29 @@
+RabbitMQ telemetri doğrulaması
+
+Ortam: Ubuntu, gerçek RabbitMQ 3.12.1 ve PostgreSQL 16.15, uav_app rolü.
+Windows Docker Compose yapılandırması RabbitMQ 4.2 ve PostgreSQL 16 kullanır.
+Bu oturumda Windows veya Docker motoru yoktu. Entegrasyon testi yerel Ubuntu
+servisleri üzerinde, Compose dosyasının YAML ve SQL yolları ayrıca doğrulandı.
+
+ACK: işlem commit edildikten sonra manuel ACK gönderildi. Yeni bağlantıda
+kuyrukta aynı teslimat bulunmadı ve PostgreSQL'de tam bir satır vardı.
+Retry: geçici tablo kilidi SQLSTATE 55P03 üretti. İlk teslimatta satır yoktu.
+RabbitMQ mesajı yeniden teslim etti, ikinci deneme tek satır yazdı ve ACK verdi.
+Idempotency: aynı UUID yeniden yayımlandı. Orijinal kayıt aynı kaldı,
+satır sayısı 1 ve yeniden yayımlanan mesaj ACK aldı.
+
+--- Gerçek doğrulama çıktısı ---
+RabbitMQ 3.12.1
+PUBLISH_CONFIRMED event_id=79ebca9d-7c60-464b-9394-170a9400617a
+INSERT_COMMITTED event_id=79ebca9d-7c60-464b-9394-170a9400617a attempt=1 redelivered=False
+ACK event_id=79ebca9d-7c60-464b-9394-170a9400617a attempt=1
+PASS ACK · row committed and delivery absent after reconnect
+PUBLISH_CONFIRMED event_id=b5d7aabc-cd90-46e8-8d03-d07aa8641b02
+NACK_RETRY event_id=b5d7aabc-cd90-46e8-8d03-d07aa8641b02 attempt=1 sqlstate=55P03
+INSERT_COMMITTED event_id=b5d7aabc-cd90-46e8-8d03-d07aa8641b02 attempt=2 redelivered=True
+ACK event_id=b5d7aabc-cd90-46e8-8d03-d07aa8641b02 attempt=2
+PASS RETRY · no row on failure, redelivery inserted exactly one row
+PUBLISH_CONFIRMED event_id=79ebca9d-7c60-464b-9394-170a9400617a
+DUPLICATE_IGNORED event_id=79ebca9d-7c60-464b-9394-170a9400617a attempt=1 redelivered=False
+ACK event_id=79ebca9d-7c60-464b-9394-170a9400617a attempt=1
+PASS IDEMPOTENCY · replay acknowledged, original row unchanged, count=1

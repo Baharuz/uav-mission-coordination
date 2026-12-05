@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:f="urn:uav:mission-coordination:fleet:v1">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>soap:Client</faultcode>
+      <faultstring>Expected an empty GetFleetRequest and its SOAPAction.</faultstring>
+      <detail>
+        <f:FleetFault>
+          <f:code>InvalidRequest</f:code>
+        </f:FleetFault>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

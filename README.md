@@ -161,3 +161,10 @@ python -m unittest discover -s services/telemetry-service/tests -v
 
 It uses temporary stand-in subscriber processes; it does not replace the live
 three-vehicle acceptance check above.
+
+## Database and SOA demonstrations
+
+- [Database migrations and exercises](database/README.md)
+- [Fleet WSDL, SOAP and UDDI](services/fleet-soap/README.md)
+- [RabbitMQ telemetry and Windows Docker Compose](services/telemetry-queue/README.md)
+- [Verification records and sample artifacts](docs/validation/)
