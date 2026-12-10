@@ -66,6 +66,42 @@ class MissionRepository {
     return rows;
   }
 
+  async sitlFleet(id) {
+    const { rows } = await this.db.query(
+      `SELECT d.id, d.serial_number, d.px4_in_air AS in_air,
+         d.px4_connected AND d.px4_last_seen > now() - interval '6 seconds' AS connected,
+         t.latitude, t.longitude
+       FROM mission_assignments a JOIN drones d ON d.id = a.drone_id
+       LEFT JOIN v_latest_telemetry t ON t.drone_id = d.id WHERE a.mission_id = $1`, [id]);
+    return rows;
+  }
+
+  async saveSitlGrid(id, { runs, cells }) {
+    await this.db.query(
+      `INSERT INTO sitl_mission_runs (mission_id, drone_id, altitude_m)
+       SELECT $1, drone_id, altitude_m FROM jsonb_to_recordset($2::jsonb)
+         AS r(drone_id bigint, altitude_m integer)`, [id, JSON.stringify(runs)]);
+    await this.db.query(
+      `INSERT INTO sitl_mission_cells
+         (mission_id, cell_row, cell_column, drone_id, visit_order, north_m, east_m, latitude, longitude)
+       SELECT $1, cell_row, cell_column, drone_id, visit_order, north_m, east_m, latitude, longitude
+       FROM jsonb_to_recordset($2::jsonb) AS c(cell_row integer, cell_column integer,
+         drone_id bigint, visit_order integer, north_m numeric, east_m numeric, latitude numeric, longitude numeric)`,
+      [id, JSON.stringify(cells)]);
+  }
+
+  async sitlGrid(id) {
+    const [runs, cells] = await Promise.all([
+      this.db.query(
+        `SELECT r.*, d.serial_number FROM sitl_mission_runs r JOIN drones d ON d.id = r.drone_id
+         WHERE r.mission_id = $1 ORDER BY d.serial_number`, [id]),
+      this.db.query(
+        `SELECT c.*, d.serial_number FROM sitl_mission_cells c JOIN drones d ON d.id = c.drone_id
+         WHERE c.mission_id = $1 ORDER BY c.cell_row, c.cell_column`, [id])
+    ]);
+    return { runs: runs.rows, cells: cells.rows };
+  }
+
   async recentHistory(id = null) {
     const { rows } = await this.db.query(
       `SELECT h.id, h.mission_id, m.name AS mission_name, h.previous_status AS old_status,

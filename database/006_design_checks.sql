@@ -1,37 +1,46 @@
--- Run after 001-003. Expected constraint failures are caught and reported.
+-- Run after 001–004 and 007–009 on the nine-table delivery schema.
 \set ON_ERROR_STOP on
 BEGIN;
 
-\echo 'Entity count (expected: 8)'
+\echo 'Public base tables (expected: 9)'
 SELECT count(*) AS entity_count
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relkind = 'r'
-  AND c.relname IN ('roles', 'users', 'drones', 'missions',
-    'mission_assignments', 'waypoints', 'telemetry', 'alerts');
+WHERE n.nspname = 'public' AND c.relkind = 'r';
 
-\echo 'Constraint counts by type: c=CHECK, f=FK, n=NOT NULL, p=PK, u=UNIQUE'
-SELECT con.contype, count(*) AS constraint_count
-FROM pg_constraint con
-JOIN pg_class c ON c.oid = con.conrelid
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relkind = 'r') <> 9
+     OR to_regclass('public.mission_status_history') IS NULL THEN
+    RAISE EXCEPTION 'Expected the nine-table delivery schema including mission_status_history';
+  END IF;
+END $$;
+
+\echo 'Constraint counts (NOT NULL is counted separately as a column property)'
+SELECT count(*) FILTER (WHERE con.contype = 'c') AS "CHECK",
+       count(*) FILTER (WHERE con.contype = 'f') AS "FOREIGN KEY",
+       count(*) FILTER (WHERE con.contype = 'p') AS "PRIMARY KEY",
+       count(*) FILTER (WHERE con.contype = 'u') AS "UNIQUE"
+FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid
 JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relname IN ('roles', 'users', 'drones',
-  'missions', 'mission_assignments', 'waypoints', 'telemetry', 'alerts')
-GROUP BY con.contype ORDER BY con.contype;
+WHERE n.nspname = 'public' AND c.relkind = 'r';
 
-\echo 'Required columns (NOT NULL)'
 SELECT count(*) AS not_null_columns
 FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
 JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relname IN ('roles', 'users', 'drones',
-  'missions', 'mission_assignments', 'waypoints', 'telemetry', 'alerts')
+WHERE n.nspname = 'public' AND c.relkind = 'r'
   AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull;
 
-\echo 'View, procedure, and function counts'
-SELECT (SELECT count(*) FROM pg_views WHERE schemaname='public' AND viewname LIKE 'v_%') AS views,
-  (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-   WHERE n.nspname='public' AND p.prokind='p' AND p.proname IN ('assign_drone','complete_mission')) AS procedures,
-  (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-   WHERE n.nspname='public' AND p.prokind='f' AND p.proname IN ('drone_is_available','mission_duration_minutes')) AS functions;
+\echo 'Application objects in public'
+SELECT (SELECT count(*) FROM pg_views WHERE schemaname = 'public') AS views,
+       (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public' AND p.prokind = 'p') AS procedures,
+       (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public' AND p.prokind = 'f') AS functions,
+       (SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND NOT t.tgisinternal) AS triggers,
+       (SELECT count(*) FROM pg_indexes WHERE schemaname = 'public') AS indexes;
 
 DO $$
 DECLARE caught boolean;

@@ -71,7 +71,7 @@ async def persist(repository, measurements):
         await asyncio.sleep(1)
 
 
-async def run(database_url, serial, address, system_id):
+async def run(database_url, serial, address, system_id, execute=None):
     loop = asyncio.get_running_loop()
     loop.add_signal_handler(signal.SIGTERM, asyncio.current_task().cancel)
     async with await psycopg.AsyncConnection.connect(database_url, autocommit=True,
@@ -99,12 +99,14 @@ async def run(database_url, serial, address, system_id):
                 tasks.create_task(collect(telemetry.subscribe_battery(), measurements, "battery"))
                 tasks.create_task(collect(telemetry.subscribe_in_air(), measurements, "in_air"))
                 tasks.create_task(persist(repository, measurements))
+                if execute is not None:
+                    tasks.create_task(execute(database_url, serial, vehicle, telemetry))
         finally:
             sdk.destroy()
             await repository.mark_disconnected()
 
 
-def main():
+def main(execute=None):
     load_dotenv(Path(__file__).resolve().with_name(".env"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", default="UAV-001")
@@ -118,7 +120,7 @@ def main():
         parser.error("Set DATABASE_URL or configure services/telemetry-service/.env.")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
-        asyncio.run(run(database_url, args.serial, args.address, args.system_id))
+        asyncio.run(run(database_url, args.serial, args.address, args.system_id, execute=execute))
     except (KeyboardInterrupt, asyncio.CancelledError):
         pass
 

@@ -97,14 +97,14 @@ async function forwardMissionRequest(req, res) {
 const canRead = requireRole("viewer", "operator", "admin");
 const canWrite = requireRole("operator", "admin");
 app.get(["/api/fleet", "/api/fleet/:id/telemetry", "/api/missions", "/api/alerts",
-  "/api/missions/:id/history", "/api/missions/:id/details", "/api/mission-status-history"], canRead, forwardMissionRequest);
+  "/api/missions/:id/history", "/api/missions/:id/details", "/api/missions/:id/sitl-grid", "/api/mission-status-history"], canRead, forwardMissionRequest);
 app.get("/api/operators", canWrite, forwardMissionRequest);
 app.get("/api/session", canRead, (req, res) => res.json({ role: req.role }));
 const systemStatus = createSystemStatusChecker({ missionService, telemetryClient });
 app.get("/api/system/status", canRead, async (req, res) => res.json(await systemStatus(req.role)));
 app.get("/api/users", requireRole("admin"), forwardMissionRequest);
 app.post(["/api/missions", "/api/missions/:id/assign", "/api/missions/:id/complete",
-  "/api/missions/:id/cancel", "/api/alerts/:id/resolve"], canWrite, forwardMissionRequest);
+  "/api/missions/:id/cancel", "/api/missions/:id/sitl-grid", "/api/alerts/:id/resolve"], canWrite, forwardMissionRequest);
 app.patch("/api/missions/:id/status", canWrite, forwardMissionRequest);
 
 // Get UAV data through gRPC

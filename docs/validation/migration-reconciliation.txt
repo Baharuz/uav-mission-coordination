@@ -1,0 +1,38 @@
+Migration 009 replay test, optional AMQP worker and migration 010 compatibility
+psql:database/009_telemetry_event_id.sql:4: NOTICE:  column "event_id" of relation "telemetry" already exists, skipping
+RabbitMQ 3.12.1
+PUBLISH_CONFIRMED event_id=7fee757f-7b69-4191-991a-afc803e186d0
+INSERT_COMMITTED event_id=7fee757f-7b69-4191-991a-afc803e186d0 attempt=1 redelivered=False
+ACK event_id=7fee757f-7b69-4191-991a-afc803e186d0 attempt=1
+PASS ACK · row committed and delivery absent after reconnect
+PUBLISH_CONFIRMED event_id=c763ffea-b2e8-4ece-a6b3-d7626ea25e0b
+NACK_RETRY event_id=c763ffea-b2e8-4ece-a6b3-d7626ea25e0b attempt=1 sqlstate=55P03
+INSERT_COMMITTED event_id=c763ffea-b2e8-4ece-a6b3-d7626ea25e0b attempt=2 redelivered=True
+ACK event_id=c763ffea-b2e8-4ece-a6b3-d7626ea25e0b attempt=2
+PASS RETRY · no row on failure, redelivery inserted exactly one row
+PUBLISH_CONFIRMED event_id=7fee757f-7b69-4191-991a-afc803e186d0
+DUPLICATE_IGNORED event_id=7fee757f-7b69-4191-991a-afc803e186d0 attempt=1 redelivered=False
+ACK event_id=7fee757f-7b69-4191-991a-afc803e186d0 attempt=1
+PASS IDEMPOTENCY · replay acknowledged, original row unchanged, count=1
+COMMIT: committed assignment is visible.
+psql:database/examples/iha-transaction-procedure-demo.sql:32: ERROR:  new row for relation "drones" violates check constraint "drones_battery_percent_check"
+DETAIL:  Failing row contains (2, UAV-002, UAV-02, Quadcopter, idle, 101, 2026-12-10 12:02:56.603091+03, null, null, null).
+ROLLBACK: SQLSTATE 23514; mission, battery and newly inserted history were rolled back.
+PROCEDURE: mission completed, assigned drone idle, initial history entry and exactly two transitions.
+ previous_status | new_status |          changed_at
+-----------------+------------+-------------------------------
+                 | planned    | 2026-12-10 12:02:59.898659+03
+ planned         | active     | 2026-12-10 12:02:59.903728+03
+ active          | completed  | 2026-12-10 12:02:59.904367+03
+(3 rows)
+
+psql:database/010_sitl_mission_grid.sql:14: NOTICE:  relation "sitl_mission_runs" already exists, skipping
+psql:database/010_sitl_mission_grid.sql:17: NOTICE:  relation "sitl_one_flight_per_drone_idx" already exists, skipping
+psql:database/010_sitl_mission_grid.sql:33: NOTICE:  relation "sitl_mission_cells" already exists, skipping
+public tables with 010: 11
+public tables without 010: 9
+direct Gazebo rows: 56, last altitude_m: 2.00
+DO
+010 replay preserved one existing run and cell
+Complex SQL examples: OK
+Görev tamamlandı. 5 rota noktası ziyaret edildi.

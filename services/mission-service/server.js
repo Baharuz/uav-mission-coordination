@@ -33,6 +33,10 @@ for (const [action, status] of [['complete', 'completed'], ['cancel', 'cancelled
   });
 }
 app.get('/missions/:id/history', async (req, res) => res.json(await missions.history(req.params.id)));
+app.post('/missions/:id/sitl-grid', async (req, res) => {
+  res.status(201).json(await missions.planSitl(req.params.id, req.body));
+});
+app.get('/missions/:id/sitl-grid', async (req, res) => res.json(await missions.sitlProgress(req.params.id)));
 app.get('/missions/:id/details', async (req, res) => res.json(await missions.details(req.params.id)));
 app.get('/mission-status-history', async (req, res) => res.json(await missions.recentHistory()));
 app.get('/health', async (req, res) => {

@@ -1,6 +1,6 @@
 # ATLAS local demo checks
 
-Use a disposable seeded PostgreSQL database and isolated RabbitMQ broker/vhost, not production data. Node 22.18+ or 24.12+, Python 3, Java 21, Maven and RabbitMQ Management are required. See the [main README](../README.md) and [architecture guide](architecture.md) for setup and migrations (this branch uses 007 for mission history and 008 for PX4). Do not apply migrations from a different branch.
+Use a disposable seeded PostgreSQL database and isolated RabbitMQ broker/vhost, not production data. Node 22.18+ or 24.12+, Python 3, Java 21, Maven and RabbitMQ Management are required. See the [main README](../README.md) and [architecture guide](architecture.md) for setup and migrations (this branch uses 007 for mission history, 008 for PX4, and 009 for optional worker event IDs). Do not apply migrations from a different branch.
 
 From the repository root:
 
@@ -31,4 +31,5 @@ python3 scripts/verify-architecture.py
 
 The checks cover production HTML, roles, live health probes, simultaneous WSDL addresses, Python SOAP calls and faults, Camel SOAP/REST/gRPC consistency, UDDI lookup, mission procedures and history, RabbitMQ routing and invalid messages. The existing architecture test modifies demo data. Actual browser interaction and external jUDDI publication require separate checks. A green health probe alone does not prove message delivery; the architecture test verifies the real flows.
 
-The scripts are verification tools, not proof of a successful run. Record only actual results.
+The [Ubuntu demo log](validation/ubuntu-atlas-demo.txt) records the current successful run.
+The [external jUDDI log](validation/juddi-external.txt) records publication, discovery and the resulting Fleet SOAP call.

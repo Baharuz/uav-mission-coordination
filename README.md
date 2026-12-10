@@ -19,11 +19,13 @@ psql -v ON_ERROR_STOP=1 -d uav_missions -f database/003_seed.sql
 Create restricted `uav_app` and `uav_viewer` roles with distinct private
 passwords. Apply the permissions and mission history migration as the database
 owner or administrator. For an existing database that already has the roles
-and permissions, apply `007_mission_status_history.sql` once.
+and permissions, apply missing migrations 007–009 in order.
 
 ```sh
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/004_permissions.sql
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/007_mission_status_history.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/008_px4_telemetry.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/009_telemetry_event_id.sql
 ```
 
 With Node 22.18+ or 24.12+, start Mission Service in its own terminal:
@@ -95,3 +97,15 @@ for the PostgreSQL migration, UDP mappings, and recorded results.
 ## Concurrent SOAP demo and smoke checks
 
 Camel ESB listens on 8081 (`SOAP_PORT`); the separate [Python Fleet SOAP](services/fleet-soap/README.md) listens on 8082 (`FLEET_SOAP_PORT`). Do not export a shared `SOAP_PORT=8081` into the Python service; use `FLEET_SOAP_PORT=8082` explicitly if necessary. The Python WSDL/client defaults and advertised address use 8082. See [local demo checks](docs/local-demo-checks.md) for installation, builds and isolated integration verification.
+
+## Delivery scope and verification
+
+The delivery schema contains nine tables, including mission status history.
+Migration 008 adds PX4 connectivity fields. Migration 009 adds UUID replay protection for the optional AMQP worker. The SITL grid extension and migration 010 are optional and add two tables. See the
+[nine-table ER model](docs/database-design.md) and
+[recorded validation results](docs/validation/README.md). The
+[delivery review](docs/delivery-review.md) records branch and project board checks.
+
+Optional examples: [RabbitMQ retry and deduplication](services/telemetry-queue/README.md),
+[direct Gazebo telemetry and mission handoff](simulation/README.md),
+and [the three-aircraft SITL grid](docs/px4-sitl-sweep.md).

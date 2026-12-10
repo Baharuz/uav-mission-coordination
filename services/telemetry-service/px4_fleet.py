@@ -13,10 +13,10 @@ VEHICLES = (
 SUBSCRIBER = Path(__file__).with_name("px4_telemetry.py")
 
 
-async def supervise(serial, system_id, address):
+async def supervise(serial, system_id, address, subscriber=None):
     while True:
         process = await asyncio.create_subprocess_exec(
-            sys.executable, "-u", str(SUBSCRIBER),
+            sys.executable, "-u", str(subscriber or SUBSCRIBER),
             "--serial", serial, "--system-id", str(system_id), "--address", address,
         )
         try:
@@ -33,7 +33,7 @@ async def supervise(serial, system_id, address):
         await asyncio.sleep(5)
 
 
-async def main():
+async def main(subscriber=None):
     loop = asyncio.get_running_loop()
     parent = asyncio.current_task()
     # Children receive SIGTERM from us so they can mark only their own row offline.
@@ -41,7 +41,7 @@ async def main():
         loop.add_signal_handler(sig, parent.cancel)
     async with asyncio.TaskGroup() as tasks:
         for vehicle in VEHICLES:
-            tasks.create_task(supervise(*vehicle))
+            tasks.create_task(supervise(*vehicle, subscriber=subscriber))
 
 
 if __name__ == "__main__":

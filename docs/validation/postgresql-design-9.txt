@@ -1,0 +1,39 @@
+PostgreSQL 16.16 · Ubuntu · Europe/Istanbul
+Source: atlas_delivery9_r2, migrations 001–004 and 007–009
+BEGIN
+Public base tables (expected: 9)
+ entity_count
+--------------
+            9
+(1 row)
+
+DO
+Constraint counts (NOT NULL is counted separately as a column property)
+ CHECK | FOREIGN KEY | PRIMARY KEY | UNIQUE
+-------+-------------+-------------+--------
+    22 |          11 |           9 |      5
+(1 row)
+
+ not_null_columns
+------------------
+               43
+(1 row)
+
+Application objects in public
+ views | procedures | functions | triggers | indexes
+-------+------------+-----------+----------+---------
+     6 |          2 |         3 |        2 |      20
+(1 row)
+
+psql:database/006_design_checks.sql:78: NOTICE:  CHECK: invalid battery rejected
+psql:database/006_design_checks.sql:78: NOTICE:  UNIQUE: duplicate serial rejected
+psql:database/006_design_checks.sql:78: NOTICE:  FOREIGN KEY: missing drone rejected
+psql:database/006_design_checks.sql:78: NOTICE:  NOT NULL: missing serial rejected
+DO
+ROLLBACK
+BEGIN
+psql:scripts/verify-mission-history.sql:52: NOTICE:  Mission creation records initial planned status: OK
+psql:scripts/verify-mission-history.sql:52: NOTICE:  Metadata and unchanged status updates do not create history: OK
+psql:scripts/verify-mission-history.sql:52: NOTICE:  Real status transition produces exactly one history row: OK
+DO
+ROLLBACK

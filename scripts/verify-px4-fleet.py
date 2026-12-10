@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the three local PX4 readers against PostgreSQL and the REST fleet."""
+import argparse
 from datetime import datetime
 import json
 import os
@@ -65,6 +66,9 @@ def show(label, fleet):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reconnect", action="store_true", help="Also verify the stopped vehicle resumes")
+    args = parser.parse_args()
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, row_factory=dict_row) as db:
         live = wait_for(db, lambda rows: all(row["px4_connected"] for row in rows.values()))
         before = wait_for(db, lambda rows: all(
@@ -100,7 +104,15 @@ def main():
             max_gap = result["max_gap"].total_seconds()
             assert max_gap < 3, f"{serial}: sample gap {max_gap:.3f}s"
             print(f"{serial} maximum recorded sample gap: {max_gap:.3f}s")
-        print("PASS: correct serials, PostgreSQL/REST agree, disconnected sample retained, both peers kept updating")
+        print("PASS: correct serials, PostgreSQL/REST agree, disconnected sample retained, both peers kept updating",
+              flush=True)
+        if args.reconnect:
+            print(f"READY: restart only PX4 instance 1 ({STOPPED})", flush=True)
+            reconnected = wait_for(db, lambda rows: all(rows[serial]["px4_connected"]
+                and rows[serial]["sample_count"] > last[serial]["sample_count"] for serial in SERIALS),
+                timeout=90)
+            show("RECONNECTED", reconnected)
+            print("PASS: all three streams resumed or continued under the same serials", flush=True)
 
 
 if __name__ == "__main__":

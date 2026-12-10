@@ -30,7 +30,9 @@ Git'e eklemeyin; `.env` zaten yok sayılır.
    database/004_permissions.sql` komutunu çalıştırın. Roller zaten varsa
    `CREATE ROLE` adımlarını tekrarlamayın. Yetkilerden sonra
    `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f database/007_mission_status_history.sql`
-   komutunu bir kez çalıştırın.
+   komutunu bir kez çalıştırın. Ardından aynı yöneticiyle
+   `database/008_px4_telemetry.sql` ve `database/009_telemetry_event_id.sql` dosyalarını uygulayın. Ana teslim şeması
+   9 tablo içerir.
 
 4. Mission Service ve varsa Telemetry Service için `.env.example` dosyasını
    `.env` olarak kopyalayın ve `DATABASE_URL` değerini ayarlayın. URL içindeki
@@ -86,3 +88,5 @@ bağlantısını doğrulamak için panelin veri yüklemesini kullanın.
 - Ekip Trello kullanıyorsa gerçek, herkese açık bağlantısı eklenmiş.
 
 Camel, WSDL, UDDI ve RabbitMQ demoları için [uçtan uca doğrulama kılavuzunu](architecture.md) kullanın.
+
+Ubuntu, yedekleme, performans ve jUDDI sonuçları [doğrulama dizininde](validation/README.md) listelenir.

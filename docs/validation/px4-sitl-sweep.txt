@@ -1,0 +1,29 @@
+Ubuntu 24.04, Gazebo Harmonic 8.15.0, separate PostgreSQL acceptance database
+Gateway: http://127.0.0.1:3500; mission=2; grid=3×2; MAVSDK port mapping 14540–14542
+
+1. Grid created: 6 cells; owners UAV-001, UAV-002, UAV-003
+
+2–3. Real SITL takeoff, cell visits and PX4 Return-to-Launch
+UAV-001: takeoff verified, 2 cells visited, peak=29.66m, returned and disarmed
+UAV-002: takeoff verified, 2 cells visited, peak=29.83m, returned and disarmed
+UAV-003: takeoff verified, 2 cells visited, peak=29.89m, returned and disarmed
+PASS: mission 2, 6 visited cells, 3 landings
+
+4–5. Only instance 1 stopped after landing, then reattached to x500_1
+BEFORE UAV-001 drone_id=1 connected=True rows=91 last_seen=2026-12-10T11:43:40.291761+03:00 lat=47.397971 lon=8.546164 alt=0.00 battery=100
+BEFORE UAV-002 drone_id=2 connected=True rows=90 last_seen=2026-12-10T11:43:40.290627+03:00 lat=47.397971 lon=8.546204 alt=0.00 battery=100
+BEFORE UAV-003 drone_id=3 connected=True rows=91 last_seen=2026-12-10T11:43:40.048776+03:00 lat=47.397997 lon=8.546164 alt=0.00 battery=100
+READY: stop only PX4 instance 1 (UAV-002); keep Gazebo and all readers running
+AFTER UAV-001 drone_id=1 connected=True rows=105 last_seen=2026-12-10T11:43:54.439103+03:00 lat=47.397971 lon=8.546164 alt=0.00 battery=100
+AFTER UAV-002 drone_id=2 connected=False rows=93 last_seen=2026-12-10T11:43:43.341760+03:00 lat=47.397971 lon=8.546204 alt=0.00 battery=100
+AFTER UAV-003 drone_id=3 connected=True rows=105 last_seen=2026-12-10T11:43:54.150260+03:00 lat=47.397997 lon=8.546164 alt=0.00 battery=100
+UAV-001 maximum recorded sample gap: 1.057s
+UAV-003 maximum recorded sample gap: 1.025s
+PASS: correct serials, PostgreSQL/REST agree, disconnected sample retained, both peers kept updating
+READY: restart only PX4 instance 1 (UAV-002)
+RECONNECTED UAV-001 drone_id=1 connected=True rows=140 last_seen=2026-12-10T11:44:29.684208+03:00 lat=47.397971 lon=8.546164 alt=0.03 battery=100
+RECONNECTED UAV-002 drone_id=2 connected=True rows=94 last_seen=2026-12-10T11:44:30.409629+03:00 lat=47.397972 lon=8.546204 alt=0.00 battery=99
+RECONNECTED UAV-003 drone_id=3 connected=True rows=140 last_seen=2026-12-10T11:44:29.568733+03:00 lat=47.397997 lon=8.546164 alt=0.00 battery=100
+PASS: all three streams resumed or continued under the same serials
+
+Mission 2: planned → active → completed (API 204)

@@ -82,7 +82,8 @@ tablosuna eklenir, varsa aktif görevle ilişkilendirilir ve filonun pil bilgisi
 aynı transaction'da güncellenir. İleti konum taşımadığında koordinatlar boş
 kalır. Geçersiz ölçümler ve iletim hataları broker'ın hata kuyruğuna gider.
 Başarılı kaydın ardından bağlantı kesilirse broker aynı ölçümü tekrar
-teslim edebilir. Mevcut demo ileti sözleşmesinde tekilleştirme kimliği yoktur.
+teslim edebilir. Camel demo ileti sözleşmesi bu davranışı korur. UUID ile
+tekilleştirilen ayrı işçi [telemetri kuyruğu örneğinde](../services/telemetry-queue/README.md) bulunur.
 
 gRPC `GetDrones` ve REST `/api/fleet`, `v_fleet_status` ile
 `v_latest_telemetry` görünümlerini kullanır. SOAP `GetFleet` aynı REST
@@ -101,7 +102,7 @@ tek kayıt için salt okunur UDDI v3 sorgusu sağlar.
 
 [Ana README](../README.md) sırasıyla ayrı bir örnek veritabanına
 `001_schema.sql`, `002_logic.sql`, `003_seed.sql`, `004_permissions.sql` ve
-`007_mission_status_history.sql` dosyalarını uygulayın. Mission Service ve
+`007_mission_status_history.sql`, `008_px4_telemetry.sql` ve `009_telemetry_event_id.sql` dosyalarını uygulayın. Mission Service ve
 Telemetry Service'i bu veritabanına bağlayın. Gateway, RabbitMQ Management
 eklentisi ve [Camel](../services/integration-service/README.md) çalışıyor
 olmalıdır. Test bir örnek görev akışı oluşturur, telemetri kaydı ekler ve

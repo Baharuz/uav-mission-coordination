@@ -72,7 +72,7 @@ jobs:
           command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
           db=(psql -h 127.0.0.1 -U postgres -d uav_missions -v ON_ERROR_STOP=1)
           "${db[@]}" -c "CREATE ROLE uav_app LOGIN PASSWORD 'atlas-ci-app'; CREATE ROLE uav_viewer LOGIN PASSWORD 'atlas-ci-viewer';"
-          for file in 001_schema 002_logic 003_seed 004_permissions 007_mission_status_history 008_px4_telemetry; do
+          for file in 001_schema 002_logic 003_seed 004_permissions 007_mission_status_history 008_px4_telemetry 009_telemetry_event_id; do
             "${db[@]}" -f "database/$file.sql"
           done
       - name: Start services and verify demo

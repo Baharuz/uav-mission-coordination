@@ -1,0 +1,23 @@
+# Ana teslim doğrulama kayıtları
+
+Doğrulama tarihi 10 Aralık 2026. Uygulama tabanı
+`origin/fix/local-startup` üzerindeki `1fb563f` commit'idir. Ana teslim,
+001–004 ve 007–009 dosyalarıyla oluşan **9 tabloluk şemayı** kullanır.
+SITL grid migration'ı 010 isteğe bağlıdır.
+
+| Kontrol | Kayıt |
+| --- | --- |
+| Ubuntu temiz derleme, iki SOAP WSDL ucu, SOAP hata senaryosu, REST/gRPC/RabbitMQ ve tarayıcı | [Ubuntu demo](ubuntu-atlas-demo.txt) |
+| ER, normalizasyon ve bütünlük | [ER ve normalizasyon](../database-design.md), [PostgreSQL katalog çıktısı](postgresql-design-9.txt) |
+| Şema ve satır eşitliği, tetikleyici ve uygulama yetkisi | [Yedekleme ve geri yükleme](postgresql-backup-restore-9.txt) |
+| İndeks ve sıralı tarama, çalışma süresi ve tamponlar | [EXPLAIN ANALYZE çıktısı](postgresql-performance-9.txt) |
+| Ayrı Apache jUDDI yayınlama, keşif ve keşfedilen SOAP çağrısı | [jUDDI/SOAP çıktısı](juddi-external.txt) |
+| Migration tekrar uygulama, AMQP yeniden teslim ve SQL işlem örneği | [Uzlaştırma testleri](migration-reconciliation.txt) |
+| Dal farkları, grid ve görev panosu | [Teslim kontrolü](../delivery-review.md) |
+| Üç PX4 örneğiyle bağlantı kesme ve tekrar bağlanma | [PX4 filo çıktısı](px4-three-sitl.txt) |
+| İsteğe bağlı SITL grid kalkış, ziyaret, dönüş ve yeniden bağlantı | [Grid kabul çıktısı](px4-sitl-sweep.txt) |
+
+Ubuntu uygulama koşusu mevcut ayrılmış PostgreSQL 19.0 örneğinde, CI ile
+aynı temel migration listesiyle yürütüldü. 009 eklendikten sonra smoke testleri tekrar çalıştırıldı. Katalog, yedekleme ve performans
+ölçümleri PostgreSQL 16.16 üzerinde aynı şemayla yapıldı. Yedeğin kaynak
+ve hedef veritabanları ayrıydı. Ölçümlerde yalnızca örnek veri kullanıldı.

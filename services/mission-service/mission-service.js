@@ -1,4 +1,5 @@
 const domain = require('./domain/mission');
+const { makeGrid } = require('./domain/sitl-grid');
 
 class MissionService {
   constructor(repository) {
@@ -68,6 +69,24 @@ class MissionService {
       }
       return repo.find(id);
     });
+  }
+
+  async planSitl(missionId, area) {
+    const id = domain.id(missionId, 'mission ID');
+    return this.repository.transaction(async repo => {
+      const mission = await repo.lock(id);
+      if (!mission) throw new domain.MissionError(404, 'Mission not found');
+      if (mission.status !== 'active') throw new domain.MissionError(409, 'SITL mission must be active');
+      if ((await repo.sitlGrid(id)).runs.length) throw new domain.MissionError(409, 'SITL grid already exists');
+      await repo.saveSitlGrid(id, makeGrid(area ?? {}, await repo.sitlFleet(id)));
+      return repo.sitlGrid(id);
+    });
+  }
+
+  async sitlProgress(missionId) {
+    const id = domain.id(missionId, 'mission ID');
+    if (!await this.repository.find(id)) throw new domain.MissionError(404, 'Mission not found');
+    return this.repository.sitlGrid(id);
   }
 
   async details(missionId) {

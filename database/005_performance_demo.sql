@@ -1,4 +1,4 @@
--- Run with psql after 001-003. All generated rows are rolled back.
+-- Run with psql on the nine-table delivery schema. Generated rows are rolled back.
 -- Requires INSERT privileges on drones, telemetry, alerts and sequence usage.
 \set ON_ERROR_STOP on
 \timing on

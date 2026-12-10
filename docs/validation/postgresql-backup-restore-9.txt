@@ -1,0 +1,22 @@
+PostgreSQL 16.16 · Ubuntu · Europe/Istanbul
+Source: atlas_delivery9_r2, migrations 001–004 and 007–009
+pg_dump --format=custom → pg_restore --single-transaction --exit-on-error
+Schema, constraints, indexes, views, routines, triggers and grants: identical
+alerts: rows=1, SHA256 b34bca42bb3a0ea969ff002ae9451324474101fb0dfdd22a9d63ab4578825544
+drones: rows=3, SHA256 e984cbfd0828b5c4ffd1d5741527eda9b62f119d28f03212b389487f6d40d475
+mission_assignments: rows=1, SHA256 116cbca943e241eb58c95b0fa2b25f1069c64581d4489e7294423713ff7759cc
+mission_status_history: rows=2, SHA256 5548921eee4795ca1e81b9822a933f11d7fcc15a6542e39d531330b3ae0ae01a
+missions: rows=1, SHA256 dd527d6d76603c1605a964d5eb78e8aaa8b67d4c5b5400db307aa1a99b87b650
+roles: rows=3, SHA256 057b1925862356ac46405177f774ef3c7320d52f2ab8bb92986e61263f7b992e
+telemetry: rows=1, SHA256 a7679e69ad52ee25a6c41fde252ed3c47b90b10984655ceb6ca7bf018b1a829c
+users: rows=2, SHA256 5d5042017dd5c7d11db4b54224b67265115b6375047780e7f52f248f3997a155
+waypoints: rows=2, SHA256 83995cb91af911ee78705e647d354eb167d47a5580c919e21a29b8f2207d8384
+All nine table contents: identical
+BEGIN
+psql:scripts/verify-mission-history.sql:52: NOTICE:  Mission creation records initial planned status: OK
+psql:scripts/verify-mission-history.sql:52: NOTICE:  Metadata and unchanged status updates do not create history: OK
+psql:scripts/verify-mission-history.sql:52: NOTICE:  Real status transition produces exactly one history row: OK
+DO
+ROLLBACK
+app history SELECT=true, INSERT=false
+Archive SHA256: e5392c2928e31bcb2715d7eb87d38bc07260950c5bce0b114c7e77a9de4cc9c7

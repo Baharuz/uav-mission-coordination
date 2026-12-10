@@ -66,3 +66,5 @@ ile kayıtları okur. Servis adı ve anahtarları eşleşmeli, adres WSDL’deki
 verilen kökene ait olmalıdır. Sonra istemci SOAPAction’ı WSDL’den alır,
 çağrıyı yapar ve yanıtı gömülü XSD ile doğrular. Yayın kimlik bilgileri
 ve Filo API anahtarı XML doğrulama dosyalarına yazılmaz.
+
+The [external jUDDI verification log](../../docs/validation/juddi-external.txt) records publication, discovery and the resulting SOAP call against ATLAS.
