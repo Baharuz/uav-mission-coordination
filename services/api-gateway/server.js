@@ -4,6 +4,7 @@ const cors = require("cors");
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 const path = require("path");
+const { createSystemStatusChecker } = require("./system-status");
 const { timingSafeEqual } = require("crypto");
 
 require("dotenv").config();
@@ -76,8 +77,8 @@ async function forwardMissionRequest(req, res) {
     return res.status(400).json({ error: "Valid mission ID is required" });
   }
   try {
-    const hasBody = req.body !== undefined;
-    const response = await fetch(missionService + req.path.slice("/api".length), {
+    const hasBody = req.method !== "GET" && req.method !== "HEAD" && req.body !== undefined;
+    const response = await fetch(missionService + req.originalUrl.slice("/api".length), {
       method: req.method,
       headers: hasBody ? { "Content-Type": "application/json" } : undefined,
       body: hasBody ? JSON.stringify(req.body) : undefined,
@@ -95,10 +96,15 @@ async function forwardMissionRequest(req, res) {
 
 const canRead = requireRole("viewer", "operator", "admin");
 const canWrite = requireRole("operator", "admin");
-app.get(["/api/fleet", "/api/missions", "/api/alerts", "/api/missions/:id/history"], canRead, forwardMissionRequest);
+app.get(["/api/fleet", "/api/fleet/:id/telemetry", "/api/missions", "/api/alerts",
+  "/api/missions/:id/history", "/api/missions/:id/details", "/api/mission-status-history"], canRead, forwardMissionRequest);
+app.get("/api/operators", canWrite, forwardMissionRequest);
+app.get("/api/session", canRead, (req, res) => res.json({ role: req.role }));
+const systemStatus = createSystemStatusChecker({ missionService, telemetryClient });
+app.get("/api/system/status", canRead, async (req, res) => res.json(await systemStatus(req.role)));
 app.get("/api/users", requireRole("admin"), forwardMissionRequest);
 app.post(["/api/missions", "/api/missions/:id/assign", "/api/missions/:id/complete",
-  "/api/missions/:id/cancel"], canWrite, forwardMissionRequest);
+  "/api/missions/:id/cancel", "/api/alerts/:id/resolve"], canWrite, forwardMissionRequest);
 app.patch("/api/missions/:id/status", canWrite, forwardMissionRequest);
 
 // Get UAV data through gRPC

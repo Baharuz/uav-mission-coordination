@@ -7,8 +7,13 @@ class MissionService {
 
   async create(body) {
     const input = domain.newMission(body);
+    const waypoints = domain.missionWaypoints(body?.waypoints);
     try {
-      return await this.repository.create(input);
+      return await this.repository.transaction(async repo => {
+        const mission = await repo.create(input);
+        await repo.insertWaypoints(mission.id, waypoints);
+        return { ...mission, ...await repo.summary(mission.id) };
+      });
     } catch (error) {
       if (error.code === '23503') throw new domain.MissionError(400, 'Creator does not exist');
       throw error;
@@ -63,6 +68,20 @@ class MissionService {
       }
       return repo.find(id);
     });
+  }
+
+  async details(missionId) {
+    const id = domain.id(missionId, 'mission ID');
+    const [mission, assignments, waypoints, items] = await Promise.all([
+      this.repository.summary(id), this.repository.assignments(id),
+      this.repository.waypoints(id), this.repository.recentHistory(id)
+    ]);
+    if (!mission) throw new domain.MissionError(404, 'Mission not found');
+    return { mission, assignments, waypoints, history: { available: true, items } };
+  }
+
+  async recentHistory() {
+    return { available: true, items: await this.repository.recentHistory() };
   }
 
   async history(missionId) {

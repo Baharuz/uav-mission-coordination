@@ -3,7 +3,7 @@ const { Pool } = require('pg');
 const MissionRepository = require('./repositories/mission-repository');
 const DashboardRepository = require('./repositories/dashboard-repository');
 const MissionService = require('./mission-service');
-const { MissionError } = require('./domain/mission');
+const { MissionError, id } = require('./domain/mission');
 
 if (!process.env.DATABASE_URL) throw new Error('Mission Service requires DATABASE_URL');
 
@@ -33,8 +33,33 @@ for (const [action, status] of [['complete', 'completed'], ['cancel', 'cancelled
   });
 }
 app.get('/missions/:id/history', async (req, res) => res.json(await missions.history(req.params.id)));
+app.get('/missions/:id/details', async (req, res) => res.json(await missions.details(req.params.id)));
+app.get('/mission-status-history', async (req, res) => res.json(await missions.recentHistory()));
+app.get('/health', async (req, res) => {
+  await dashboard.checkConnection();
+  res.json({ status: 'ok' });
+});
+app.get('/fleet/:id/telemetry', async (req, res) => {
+  const requested = Number(req.query.limit ?? 50);
+  const limit = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), 200) : 50;
+  const details = await dashboard.droneTelemetry(id(req.params.id, 'drone ID'), limit);
+  if (!details) throw new MissionError(404, 'Drone not found');
+  res.json(details);
+});
 app.get('/fleet', async (req, res) => res.json(await dashboard.fleet()));
-app.get('/alerts', async (req, res) => res.json(await dashboard.alerts()));
+app.get('/alerts', async (req, res) => {
+  const status = ['open', 'resolved', 'all'].includes(req.query.status) ? req.query.status : 'open';
+  const severity = ['info', 'warning', 'critical'].includes(req.query.severity) ? req.query.severity : null;
+  res.json(await dashboard.alerts(status, severity));
+});
+app.post('/alerts/:id/resolve', async (req, res) => {
+  const alertId = id(req.params.id, 'alert ID');
+  const alert = await dashboard.resolveAlert(alertId);
+  if (alert) return res.json(alert);
+  if (!await dashboard.alertExists(alertId)) throw new MissionError(404, 'Alert not found');
+  throw new MissionError(409, 'Alert is already resolved');
+});
+app.get('/operators', async (req, res) => res.json(await dashboard.operators()));
 app.get('/users', async (req, res) => res.json(await dashboard.users()));
 
 app.use((error, req, res, next) => {
