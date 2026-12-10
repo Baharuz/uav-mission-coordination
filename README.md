@@ -86,3 +86,8 @@ telemetry service, with a dead-letter queue for rejected messages.
 
 See the [six-layer architecture and verification guide](docs/architecture.md) for
 the service boundaries, API contracts, and end-to-end smoke test.
+
+## Live PX4 SITL telemetry
+
+See the [three-vehicle Ubuntu setup and disconnect verification](docs/px4-sitl-fleet.md)
+for the PostgreSQL migration, UDP mappings, and recorded results.

@@ -1,0 +1,21 @@
+BEFORE UAV-001 drone_id=1 connected=True rows=41 last_seen=2026-12-10T11:15:44.172161+03:00 lat=47.397971 lon=8.546164 alt=0.06 battery=100
+BEFORE UAV-002 drone_id=2 connected=True rows=41 last_seen=2026-12-10T11:15:44.373893+03:00 lat=47.397971 lon=8.546203 alt=0.00 battery=100
+BEFORE UAV-003 drone_id=3 connected=True rows=39 last_seen=2026-12-10T11:15:44.489781+03:00 lat=47.397998 lon=8.546164 alt=0.03 battery=100
+READY: stop only PX4 instance 1 (UAV-002); keep Gazebo and all readers running
+AFTER UAV-001 drone_id=1 connected=True rows=54 last_seen=2026-12-10T11:15:57.440873+03:00 lat=47.397971 lon=8.546164 alt=0.05 battery=100
+AFTER UAV-002 drone_id=2 connected=False rows=44 last_seen=2026-12-10T11:15:47.449788+03:00 lat=47.397971 lon=8.546203 alt=0.00 battery=100
+AFTER UAV-003 drone_id=3 connected=True rows=52 last_seen=2026-12-10T11:15:57.635609+03:00 lat=47.397998 lon=8.546164 alt=0.00 battery=100
+UAV-001 maximum recorded sample gap: 1.123s
+UAV-003 maximum recorded sample gap: 1.051s
+PASS: correct serials, PostgreSQL/REST agree, disconnected sample retained, both peers kept updating
+
+Reconnect after restarting only PX4 instance 1:
+UAV-001 | t | 2026-12-10 11:16:57.328982+03
+UAV-002 | t | 2026-12-10 11:16:57.050244+03
+UAV-003 | t | 2026-12-10 11:16:57.691964+03
+
+MAVSDK reader log excerpts (ANSI colors removed):
+INFO Connected to MAVLink system 1 (UAV-001)
+INFO Connected to MAVLink system 3 (UAV-003)
+INFO Connected to MAVLink system 2 (UAV-002)
+[11:15:49|Info ] Heartbeats from system 2 timed out (system_impl.cpp:438)

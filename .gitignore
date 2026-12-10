@@ -6,3 +6,5 @@ dist/
 *.log
 .vscode/
 /services/integration-service/target/
+
+/.px4-run/
