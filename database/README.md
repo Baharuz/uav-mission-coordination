@@ -1,6 +1,6 @@
 # PostgreSQL database
 
-The operational model has eight normalized entities: roles, users, drones, missions,
+The base operational model has eight normalized entities: roles, users, drones, missions,
 mission_assignments, waypoints, telemetry, and alerts. Assignment is a junction
 table; telemetry is append-only event data. Primary, foreign, unique, not-null,
 and check constraints enforce integrity. Six views, two procedures, and two
@@ -17,7 +17,8 @@ psql -v ON_ERROR_STOP=1 -d uav_missions -f database/003_seed.sql
 ```
 
 For database roles, create `uav_app` and `uav_viewer` with private passwords,
-then run `004_permissions.sql` as an administrator. The viewer reads only views;
+then run `004_permissions.sql` and `007_mission_status_history.sql` in that order
+as an administrator. The viewer reads views and mission status history;
 the application role can modify operational records. `v_users_masked` exposes
 masked email addresses. Do not expose the underlying `users` table to viewers.
 The gateway additionally checks viewer, operator, and admin API keys before
@@ -53,5 +54,13 @@ CALL assign_drone(2, 2, 2);
 CALL complete_mission(1);
 ```
 
-Use `DATABASE_URL` in the gateway environment for the database connection.
+`007_mission_status_history.sql` adds the `mission_status_history` entity and
+its audit trigger. For existing missions the migration stores a baseline of
+their current state. It records new missions and subsequent status changes
+in the mission transaction. The two application procedures remain part of
+the PostgreSQL boundary. The base-model check in `006_design_checks.sql`
+reports the original eight entities and two SQL business functions for the
+database course rubric.
+
+Set `DATABASE_URL` in the Mission Service and Telemetry Service environments.
 

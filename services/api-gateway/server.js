@@ -5,12 +5,11 @@ const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 const path = require("path");
 const { timingSafeEqual } = require("crypto");
-const { Pool } = require("pg");
 
 require("dotenv").config();
 
 const app = express();
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const missionService = process.env.MISSION_SERVICE_URL || "http://127.0.0.1:3001";
 
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173" }));
 app.use(express.json());
@@ -59,7 +58,7 @@ const telemetryProto =
 
 // gRPC client
 const telemetryClient = new telemetryProto.TelemetryService(
-  "127.0.0.1:50051",
+  process.env.TELEMETRY_GRPC_ADDRESS || "127.0.0.1:50051",
   grpc.credentials.createInsecure()
 );
 
@@ -71,62 +70,36 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-async function queryEndpoint(res, sql, params = []) {
+async function forwardMissionRequest(req, res) {
+  const id = req.params.id;
+  if (id !== undefined && (!/^[1-9][0-9]*$/.test(id) || !Number.isSafeInteger(Number(id)))) {
+    return res.status(400).json({ error: "Valid mission ID is required" });
+  }
   try {
-    const result = await pool.query(sql, params);
-    res.json(result.rows);
+    const hasBody = req.body !== undefined;
+    const response = await fetch(missionService + req.path.slice("/api".length), {
+      method: req.method,
+      headers: hasBody ? { "Content-Type": "application/json" } : undefined,
+      body: hasBody ? JSON.stringify(req.body) : undefined,
+      redirect: "error",
+      signal: AbortSignal.timeout(8000)
+    });
+    if (response.status === 204) return res.status(204).end();
+    const body = await response.json();
+    res.status(response.status).json(body);
   } catch (error) {
-    console.error("Database query error:", error);
-    res.status(503).json({ error: "Database unavailable" });
+    console.error("Mission Service unavailable:", error.name);
+    res.status(503).json({ error: "Mission Service unavailable" });
   }
 }
 
-app.get("/api/fleet", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,
-  `SELECT f.*, t.altitude_m, t.recorded_at AS last_seen
-   FROM v_fleet_status f LEFT JOIN v_latest_telemetry t ON t.drone_id = f.id
-   ORDER BY f.id`));
-
-app.get("/api/missions", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,
-  "SELECT * FROM v_mission_summary ORDER BY created_at DESC LIMIT 100"));
-
-app.get("/api/alerts", requireRole("viewer", "operator", "admin"), (req, res) => queryEndpoint(res,
-  "SELECT * FROM v_open_alerts ORDER BY raised_at DESC LIMIT 100"));
-
-app.get("/api/users", requireRole("admin"), (req, res) => queryEndpoint(res,
-  "SELECT * FROM v_users_masked ORDER BY id"));
-
-function validId(value) {
-  const id = Number(value);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-}
-
-app.post("/api/missions/:id/assign", requireRole("operator", "admin"), async (req, res) => {
-  const missionId = validId(req.params.id);
-  const droneId = validId(req.body.droneId);
-  const operatorId = validId(req.body.operatorId);
-  if (!missionId || !droneId || !operatorId) {
-    return res.status(400).json({ error: "Valid IDs are required" });
-  }
-  try {
-    await pool.query("CALL assign_drone($1, $2, $3)", [missionId, droneId, operatorId]);
-    res.status(204).end();
-  } catch (error) {
-    console.error("Mission assignment failed:", error);
-    res.status(409).json({ error: "Mission assignment failed" });
-  }
-});
-
-app.post("/api/missions/:id/complete", requireRole("operator", "admin"), async (req, res) => {
-  const missionId = validId(req.params.id);
-  if (!missionId) return res.status(400).json({ error: "Valid mission ID is required" });
-  try {
-    await pool.query("CALL complete_mission($1)", [missionId]);
-    res.status(204).end();
-  } catch (error) {
-    console.error("Mission completion failed:", error);
-    res.status(409).json({ error: "Mission completion failed" });
-  }
-});
+const canRead = requireRole("viewer", "operator", "admin");
+const canWrite = requireRole("operator", "admin");
+app.get(["/api/fleet", "/api/missions", "/api/alerts", "/api/missions/:id/history"], canRead, forwardMissionRequest);
+app.get("/api/users", requireRole("admin"), forwardMissionRequest);
+app.post(["/api/missions", "/api/missions/:id/assign", "/api/missions/:id/complete",
+  "/api/missions/:id/cancel"], canWrite, forwardMissionRequest);
+app.patch("/api/missions/:id/status", canWrite, forwardMissionRequest);
 
 // Get UAV data through gRPC
 app.get("/api/drones", requireRole("viewer", "operator", "admin"), (req, res) => {
@@ -143,6 +116,13 @@ app.get("/api/drones", requireRole("viewer", "operator", "admin"), (req, res) =>
 
     res.json(response.drones);
   });
+});
+
+app.use((error, req, res, next) => {
+  if (error.type === "entity.parse.failed" || error.type === "entity.too.large") {
+    return res.status(error.status).json({ error: "Invalid JSON request" });
+  }
+  next(error);
 });
 
 const PORT = process.env.PORT || 3000;

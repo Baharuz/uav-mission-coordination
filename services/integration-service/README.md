@@ -8,8 +8,10 @@ Camel, gateway'in anahtar ve rol denetimlerini kullanır.
 RabbitMQ'daki demo telemetri okumaları, mevcut telemetri servisinin
 yerel HTTP alım noktasına iletilir. Başarılı okumalar aynı servisin gRPC
 `GetDrones` yanıtında ve gateway'in `GET /api/drones` yanıtında görünür.
-Demo telemetri bellekte tutulur ve servis yeniden başladığında sıfırlanır.
-PostgreSQL destekli `/api/fleet`, kendi örnek verisini okur.
+Telemetri servisi için `DATABASE_URL` zorunludur. Ölçüm PostgreSQL
+`telemetry` tablosuna yazılır ve filonun pil değeri aynı transaction içinde
+güncellenir. `GET /api/fleet`, SOAP filo sorgusu ve gRPC `GetDrones` aynı
+güncel filo verisini kullanır.
 
 ## Çalıştırma
 
@@ -20,7 +22,8 @@ servisini çalıştırın:
 ```sh
 cd services/telemetry-service
 npm ci
-node server.js
+# .env.example dosyasını .env olarak kopyalayın ve DATABASE_URL değerini ayarlayın.
+npm start
 ```
 
 Depo kökünden Camel'i çalıştırın:
@@ -85,3 +88,11 @@ reddeder ve RabbitMQ özgün mesajı `uav.telemetry.dlx` üzerinden
 `uav.telemetry.invalid` kuyruğuna taşır. Telemetriye ulaşamayan mesajlar da
 bu kuyrukta incelenebilir. Camel işlem sonucunu günlüğe yazar. API anahtarları
 ve mesaj gövdeleri işlem günlüğüne eklenmez.
+
+## WSDL ve UDDI sorgusu
+
+Fleet SOAP sözleşmesi `GET /soap/fleet.wsdl` adresinde yayımlanır. Yerel
+`POST /uddi/inquiry` uç noktası UDDI v3 SOAP `get_serviceDetail` işlemiyle
+`uddi:uav.example.test:fleet` anahtarının WSDL adresini döndürür. Kayıt
+salt okunurdur ve yalnızca ATLAS Fleet hizmetini içerir. Örnek komutlar için
+[mimari ve doğrulama kılavuzuna](../../docs/architecture.md) bakın.

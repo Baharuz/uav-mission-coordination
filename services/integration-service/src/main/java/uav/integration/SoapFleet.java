@@ -24,7 +24,19 @@ final class SoapFleet {
     static void prepareRequest(Exchange exchange) throws Exception {
         var message = exchange.getMessage();
         var key = message.getHeader("x-api-key", String.class);
-        try (InputStream input = message.getBody(InputStream.class)) {
+        Element request = readOperation(exchange);
+        if (!named(request, FLEET, "GetFleet") || !request.getTextContent().isBlank()
+                || request.getElementsByTagName("*").getLength() != 0) {
+            throw new InvalidRequest();
+        }
+        message.getHeaders().clear();
+        if (key != null) message.setHeader("x-api-key", key);
+        message.setHeader(Exchange.HTTP_METHOD, "GET");
+        message.setBody(null);
+    }
+
+    static Element readOperation(Exchange exchange) throws InvalidRequest {
+        try (InputStream input = exchange.getMessage().getBody(InputStream.class)) {
             if (input == null) throw new InvalidRequest();
             byte[] data = input.readNBytes(MAX_REQUEST_BYTES + 1);
             if (data.length > MAX_REQUEST_BYTES) throw new InvalidRequest();
@@ -39,17 +51,13 @@ final class SoapFleet {
             var root = parser.parse(new ByteArrayInputStream(data)).getDocumentElement();
             Element body = onlyChild(root);
             Element request = body == null ? null : onlyChild(body);
-            if (!named(root, SOAP, "Envelope") || !named(body, SOAP, "Body")
-                    || !named(request, FLEET, "GetFleet") || request.getFirstChild() != null) {
+            if (!named(root, SOAP, "Envelope") || !named(body, SOAP, "Body") || request == null) {
                 throw new InvalidRequest();
             }
+            return request;
         } catch (Exception error) {
             throw new InvalidRequest();
         }
-        message.getHeaders().clear();
-        if (key != null) message.setHeader("x-api-key", key);
-        message.setHeader(Exchange.HTTP_METHOD, "GET");
-        message.setBody(null);
     }
 
     static void writeResponse(Exchange exchange) throws Exception {
@@ -96,7 +104,7 @@ final class SoapFleet {
         });
     }
 
-    private static void reply(Exchange exchange, int status, Payload payload) throws Exception {
+    static void reply(Exchange exchange, int status, Payload payload) throws Exception {
         var output = new StringWriter();
         var xml = XMLOutputFactory.newFactory().createXMLStreamWriter(output);
         xml.writeStartDocument("UTF-8", "1.0");
@@ -119,7 +127,7 @@ final class SoapFleet {
         xml.writeEndElement();
     }
 
-    private static boolean named(Element element, String namespace, String name) {
+    static boolean named(Element element, String namespace, String name) {
         return element != null && namespace.equals(element.getNamespaceURI()) && name.equals(element.getLocalName());
     }
 
@@ -137,7 +145,7 @@ final class SoapFleet {
     }
 
     @FunctionalInterface
-    private interface Payload {
+    interface Payload {
         void write(XMLStreamWriter xml) throws Exception;
     }
 

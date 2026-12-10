@@ -27,6 +27,9 @@ public final class IntegrationService {
             stopped.countDown();
         }));
 
+        int soapPort = Integer.parseInt(setting("SOAP_PORT", "8081"));
+        String soapBase = "http://127.0.0.1:" + soapPort;
+        var discovery = new FleetDiscovery(soapBase);
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -34,8 +37,19 @@ public final class IntegrationService {
                 String telemetry = setting("TELEMETRY_URL", "http://127.0.0.1:50052");
                 String httpOptions = "?bridgeEndpoint=true&connectTimeout=3000&responseTimeout=5000";
 
-                from("jetty:http://127.0.0.1:" + setting("SOAP_PORT", "8081") + "/soap/fleet"
-                        + "?httpMethodRestrict=POST")
+                from("jetty:" + soapBase + "/soap/fleet.wsdl?httpMethodRestrict=GET")
+                    .routeId("fleet-wsdl")
+                    .process(discovery::contract);
+
+                from("jetty:" + soapBase + "/uddi/inquiry?httpMethodRestrict=POST")
+                    .routeId("uddi-fleet-inquiry")
+                    .onException(SoapFleet.InvalidRequest.class)
+                        .handled(true)
+                        .process(exchange -> SoapFleet.fault(exchange, 400, "Client", "Invalid UDDI inquiry"))
+                    .end()
+                    .process(discovery::lookup);
+
+                from("jetty:" + soapBase + "/soap/fleet?httpMethodRestrict=POST")
                     .routeId("soap-fleet")
                     .onException(SoapFleet.InvalidRequest.class)
                         .handled(true)

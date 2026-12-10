@@ -28,18 +28,26 @@ Git'e eklemeyin; `.env` zaten yok sayılır.
 
    Ardından `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f
    database/004_permissions.sql` komutunu çalıştırın. Roller zaten varsa
-   `CREATE ROLE` adımlarını tekrarlamayın.
+   `CREATE ROLE` adımlarını tekrarlamayın. Yetkilerden sonra
+   `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f database/007_mission_status_history.sql`
+   komutunu bir kez çalıştırın.
 
-4. `services/api-gateway/.env.example` dosyasını aynı klasörde `.env`
-   adıyla kopyalayın. `DATABASE_URL`, birbirinden farklı üç uzun API anahtarı
-   ve `FRONTEND_ORIGIN` değerini ayarlayın. URL içindeki özel şifre
-   karakterleri URL kodlaması gerektirir.
-5. `services/api-gateway` ve `frontend` klasörlerinde ayrı ayrı `npm ci`
-   çalıştırın.
+4. Mission Service ve varsa Telemetry Service için `.env.example` dosyasını
+   `.env` olarak kopyalayın ve `DATABASE_URL` değerini ayarlayın. URL içindeki
+   özel şifre karakterleri URL kodlaması gerektirir. API Gateway'in `.env`
+   dosyasında üç farklı API anahtarını ve `FRONTEND_ORIGIN` değerini ayarlayın.
+5. `services/mission-service`, `services/api-gateway` ve `frontend`
+   klasörlerinde ayrı ayrı `npm ci` çalıştırın. Telemetriyi gösterecekseniz
+   `services/telemetry-service` için de aynı kurulumu yapın.
 
 ## Sunumda başlatma
 
-İki PowerShell penceresi açın:
+Her bileşeni ayrı bir PowerShell penceresinde başlatın:
+
+```powershell
+cd services/mission-service
+npm start
+```
 
 ```powershell
 cd services/api-gateway
@@ -76,3 +84,5 @@ bağlantısını doğrulamak için panelin veri yüklemesini kullanın.
 - `006_design_checks.sql` hata vermeden bitiyor.
 - Sunum şablonu uygulanmış ve bağlantı metin olarak görünür.
 - Ekip Trello kullanıyorsa gerçek, herkese açık bağlantısı eklenmiş.
+
+Camel, WSDL, UDDI ve RabbitMQ demoları için [uçtan uca doğrulama kılavuzunu](architecture.md) kullanın.
