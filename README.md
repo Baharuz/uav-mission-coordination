@@ -49,3 +49,9 @@ keys demonstrate role separation; individual user login and audit trails are
 not implemented.
 The existing `/api/drones` gRPC endpoint remains a separate telemetry demo and
 requires `node services/telemetry-service/server.js`.
+
+## Apache Camel integration
+
+The [integration service](services/integration-service/README.md) bridges SOAP
+fleet queries to the API gateway and routes RabbitMQ demo readings to the
+telemetry service, with a dead-letter queue for rejected messages.
