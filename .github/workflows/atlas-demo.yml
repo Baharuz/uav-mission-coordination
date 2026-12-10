@@ -1,0 +1,112 @@
+name: ATLAS demo verification
+on:
+  push:
+    branches: [fix/local-startup]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: atlas-ci-postgres
+          POSTGRES_DB: uav_missions
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d uav_missions"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+      rabbitmq:
+        image: rabbitmq:3-management
+        ports:
+          - 5672:5672
+          - 15672:15672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s
+          --health-timeout 10s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgres://uav_app:atlas-ci-app@127.0.0.1:5432/uav_missions
+      VIEWER_API_KEY: atlas-ci-viewer-only
+      OPERATOR_API_KEY: atlas-ci-operator-only
+      ADMIN_API_KEY: atlas-ci-admin-only
+      FLEET_SOAP_PORT: 8082
+      SOAP_PORT: 8081
+      FLEET_API_KEY: atlas-ci-viewer-only
+      # Dedicated disposable CI credentials, not production secrets.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and build
+        run: |
+          set -euo pipefail
+          (cd frontend && npm ci && npm run build)
+          (cd services/api-gateway && npm ci && npm run build)
+          (cd services/mission-service && npm ci && npm test)
+          (cd services/telemetry-service && npm ci)
+          python -m pip install -r services/fleet-soap/requirements.txt
+          mvn -B -f services/integration-service/pom.xml verify
+          test -z "$(git ls-files | grep -E '(^|/)node_modules/' || true)"
+      - name: Initialize disposable PostgreSQL
+        env:
+          PGPASSWORD: atlas-ci-postgres
+        run: |
+          set -euo pipefail
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          db=(psql -h 127.0.0.1 -U postgres -d uav_missions -v ON_ERROR_STOP=1)
+          "${db[@]}" -c "CREATE ROLE uav_app LOGIN PASSWORD 'atlas-ci-app'; CREATE ROLE uav_viewer LOGIN PASSWORD 'atlas-ci-viewer';"
+          for file in 001_schema 002_logic 003_seed 004_permissions 007_mission_status_history 008_px4_telemetry; do
+            "${db[@]}" -f "database/$file.sql"
+          done
+      - name: Start services and verify demo
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/atlas-ci
+          logs=/tmp/atlas-ci
+          (cd services/mission-service && npm start) >"$logs/mission.log" 2>&1 &
+          (cd services/telemetry-service && npm start) >"$logs/telemetry.log" 2>&1 &
+          (cd services/api-gateway && npm start) >"$logs/gateway.log" 2>&1 &
+          (cd frontend && npm run preview -- --host 127.0.0.1 --port 5173 --strictPort) >"$logs/frontend.log" 2>&1 &
+          (cd services/fleet-soap && python server.py) >"$logs/fleet-soap.log" 2>&1 &
+          (cd services/integration-service && mvn -B compile exec:java) >"$logs/camel.log" 2>&1 &
+          ready=0
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/dev/null &&
+               curl -fsS http://127.0.0.1:3001/health >/dev/null &&
+               curl -fsS http://127.0.0.1:8081/soap/fleet.wsdl >/dev/null &&
+               curl -fsS 'http://127.0.0.1:8082/soap/fleet?wsdl' >/dev/null &&
+               curl -fsS http://127.0.0.1:5173 >/dev/null &&
+               curl -fsS -H "x-api-key: $VIEWER_API_KEY" http://127.0.0.1:3000/api/drones >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+          python scripts/verify-demo-health.py
+          python services/fleet-soap/client.py call
+          python services/fleet-soap/client.py call --invalid
+          python scripts/verify-architecture.py
+      - name: Collect logs
+        if: always()
+        run: |
+          for log in /tmp/atlas-ci/*.log; do
+            if [ -f "$log" ]; then echo "=== $log ==="; tail -n 80 "$log"; fi
+          done
