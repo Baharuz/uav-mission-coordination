@@ -91,3 +91,7 @@ the service boundaries, API contracts, and end-to-end smoke test.
 
 See the [three-vehicle Ubuntu setup and disconnect verification](docs/px4-sitl-fleet.md)
 for the PostgreSQL migration, UDP mappings, and recorded results.
+
+## Concurrent SOAP demo and smoke checks
+
+Camel ESB listens on 8081 (`SOAP_PORT`); the separate [Python Fleet SOAP](services/fleet-soap/README.md) listens on 8082 (`FLEET_SOAP_PORT`). Do not export a shared `SOAP_PORT=8081` into the Python service; use `FLEET_SOAP_PORT=8082` explicitly if necessary. The Python WSDL/client defaults and advertised address use 8082. See [local demo checks](docs/local-demo-checks.md) for installation, builds and isolated integration verification.

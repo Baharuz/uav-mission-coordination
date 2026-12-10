@@ -96,3 +96,5 @@ Fleet SOAP sözleşmesi `GET /soap/fleet.wsdl` adresinde yayımlanır. Yerel
 `uddi:uav.example.test:fleet` anahtarının WSDL adresini döndürür. Kayıt
 salt okunurdur ve yalnızca ATLAS Fleet hizmetini içerir. Örnek komutlar için
 [mimari ve doğrulama kılavuzuna](../../docs/architecture.md) bakın.
+
+The separate Python Fleet SOAP service uses port 8082 by default (`FLEET_SOAP_PORT`); Camel retains 8081. See [its own contract and client](../fleet-soap/README.md).
