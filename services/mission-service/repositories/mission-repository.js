@@ -69,18 +69,20 @@ class MissionRepository {
   async sitlFleet(id) {
     const { rows } = await this.db.query(
       `SELECT d.id, d.serial_number, d.px4_in_air AS in_air,
+         f.position_valid, f.mission_frame_id, f.mission_north_m, f.mission_east_m, f.mission_down_m,
          d.px4_connected AND d.px4_last_seen > now() - interval '6 seconds' AS connected,
          t.latitude, t.longitude
        FROM mission_assignments a JOIN drones d ON d.id = a.drone_id
+       JOIN v_fleet_status f ON f.id = d.id
        LEFT JOIN v_latest_telemetry t ON t.drone_id = d.id WHERE a.mission_id = $1`, [id]);
     return rows;
   }
 
   async saveSitlGrid(id, { runs, cells }) {
     await this.db.query(
-      `INSERT INTO sitl_mission_runs (mission_id, drone_id, altitude_m)
-       SELECT $1, drone_id, altitude_m FROM jsonb_to_recordset($2::jsonb)
-         AS r(drone_id bigint, altitude_m integer)`, [id, JSON.stringify(runs)]);
+      `INSERT INTO sitl_mission_runs (mission_id, drone_id, altitude_m, mission_frame_id)
+       SELECT $1, drone_id, altitude_m, mission_frame_id FROM jsonb_to_recordset($2::jsonb)
+         AS r(drone_id bigint, altitude_m integer, mission_frame_id text)`, [id, JSON.stringify(runs)]);
     await this.db.query(
       `INSERT INTO sitl_mission_cells
          (mission_id, cell_row, cell_column, drone_id, visit_order, north_m, east_m, latitude, longitude)

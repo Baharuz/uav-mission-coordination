@@ -15,6 +15,7 @@ sys.path.insert(0, str(TELEMETRY))
 import px4_fleet
 import px4_telemetry
 from repository import SitlRepository
+from local_route import execute_local
 
 
 async def wait_for(vehicle, repository, condition, seconds, *, require_active=True):
@@ -36,7 +37,7 @@ def near(position, latitude, longitude, altitude):
     return math.hypot(north, east) <= 2 and abs(position.absolute_altitude_m - altitude) <= 2
 
 
-async def execute(database_url, serial, vehicle, telemetry):
+async def execute(database_url, serial, vehicle, telemetry, transform, frame_id):
     mission_id = int(os.environ["PX4_SITL_MISSION_ID"])
     async with await psycopg.AsyncConnection.connect(database_url, autocommit=True,
                                                      connect_timeout=5) as db:
@@ -54,6 +55,9 @@ async def execute(database_url, serial, vehicle, telemetry):
                 cells = await repository.route()
                 if not cells:
                     raise RuntimeError("No cells assigned")
+                if run["mission_frame_id"]:
+                    await execute_local(repository, run, cells, vehicle, telemetry, transform, frame_id, wait_for)
+                    return
                 await wait_for(vehicle, repository, telemetry.health_all_ok, 20)
                 if await telemetry.in_air() or await telemetry.armed():
                     raise RuntimeError("SITL vehicle is already armed or airborne")

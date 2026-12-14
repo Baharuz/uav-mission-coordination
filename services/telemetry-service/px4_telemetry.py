@@ -149,7 +149,7 @@ async def run(database_url, serial, address, system_id, execute=None, transform=
                 frame_id = f"{serial}:ned:{uuid4().hex}"
                 tasks.create_task(persist(repository, measurements, actual_id, frame_id, transform))
                 if execute is not None:
-                    tasks.create_task(execute(database_url, serial, vehicle, telemetry))
+                    tasks.create_task(execute(database_url, serial, vehicle, telemetry, transform, frame_id))
         finally:
             sdk.destroy()
             await repository.mark_disconnected()

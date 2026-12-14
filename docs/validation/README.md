@@ -27,3 +27,6 @@ ve hedef veritabanları ayrıydı. Ölçümlerde yalnızca örnek veri kullanıl
 
 Canlı NED telemetrisi için [çerçeve kaydı ve test komutları](../px4-ned-telemetry.md)
 ile [üç araçlı PostgreSQL, API ve ATLAS kabul çıktısı](px4-ned-live.txt).
+
+Ortak NED çerçevesinde üç araçla GNSS'siz tarama için [kurulum
+ve komutlar](../px4-ned-grid.md) ve [uçuş, PostgreSQL, API, ATLAS ve PX4 ULog çıktısı](px4-ned-grid.txt).

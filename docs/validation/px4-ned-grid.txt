@@ -1,0 +1,37 @@
+2026-12-14 — Ubuntu / Gazebo / PX4 SITL / MAVSDK 4.3 / PostgreSQL 16 / Chromium
+Mission 5 — MISSION_NED — 3×2 hücre — PX4 örnekleri 6/7/8
+Komutlar: ../px4-ned-grid.md
+
+UAV-001 {'EKF2_GPS_CTRL': 0, 'EKF2_EV_CTRL': 3, 'EKF2_HGT_REF': 3, 'EKF2_EV_NOISE_MD': 0}
+UAV-002 {'EKF2_GPS_CTRL': 0, 'EKF2_EV_CTRL': 3, 'EKF2_HGT_REF': 3, 'EKF2_EV_NOISE_MD': 0}
+UAV-003 {'EKF2_GPS_CTRL': 0, 'EKF2_EV_CTRL': 3, 'EKF2_HGT_REF': 3, 'EKF2_EV_NOISE_MD': 0}
+
+Birleşik kabul testi
+Three in_air=true with valid NED and correct system IDs in /api/fleet
+UAV-001 moving in API and browser -0.29 / -0.22 / 0.01 → 7.29 / 1.76 / -7.82
+UAV-002 moving in API and browser -1.07 / 8.79 / 0.01 → 4.78 / 6.40 / -11.88
+UAV-003 moving in API and browser 7.34 / -0.87 / 0.01 → 11.75 / 1.14 / -15.84
+UAV-001 landing horizontal offset (m) 0.077
+UAV-002 landing horizontal offset (m) 0.032
+UAV-003 landing horizontal offset (m) 0.149
+PostgreSQL serial|airborne measurements|north range m
+UAV-001|22|8.48
+UAV-002|28|12.29
+UAV-003|29|6.71
+6/6 cells visited, 3/3 landed
+
+SITL yürütücü
+INFO UAV-001 reached NED cell 1
+INFO UAV-001 reached NED cell 2
+INFO UAV-001 returned to its local launch point and disarmed
+INFO UAV-002 reached NED cell 1
+INFO UAV-002 reached NED cell 2
+INFO UAV-002 returned to its local launch point and disarmed
+INFO UAV-003 reached NED cell 1
+INFO UAV-003 reached NED cell 2
+INFO UAV-003 returned to its local launch point and disarmed
+
+PX4 ULog — son arm aralığı, etkin füzyon örnek sayıları
+UAV-001 instance=6 samples=41 cs_ev_pos=41 cs_ev_hgt=41 cs_gnss_pos=0 cs_gnss_vel=0 cs_gps_hgt=0
+UAV-002 instance=7 samples=48 cs_ev_pos=48 cs_ev_hgt=48 cs_gnss_pos=0 cs_gnss_vel=0 cs_gps_hgt=0
+UAV-003 instance=8 samples=53 cs_ev_pos=53 cs_ev_hgt=53 cs_gnss_pos=0 cs_gnss_vel=0 cs_gps_hgt=0

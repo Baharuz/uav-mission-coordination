@@ -41,6 +41,11 @@ class NedTests(unittest.TestCase):
         self.assertIsNone(sample["mission_frame_id"])
         self.assertIsNone(get_sample(measurements, 16, 2, "UAV-002:local", transform))
 
+    def test_common_target_round_trips_to_vehicle_ned(self):
+        transform = NedTransform("mission-ned", 10, 20, 1, 90)
+        for actual, expected in zip(transform.unproject(9, 22, -2), (2, 1, -3)):
+            self.assertAlmostEqual(actual, expected)
+
     def test_existing_global_sample_without_local_stream(self):
         stamp = datetime.now(timezone.utc)
         measurements = {

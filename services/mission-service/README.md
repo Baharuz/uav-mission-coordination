@@ -39,9 +39,13 @@ ve uçtan uca test için [mimari kılavuza](../../docs/architecture.md) bakın.
 
 ## Üç PX4 SITL aracıyla grid görevi
 
-`010_sitl_mission_grid.sql` migration'ı, her araç için yürütme durumunu ve
+`010_sitl_mission_grid.sql` tabloları ve ardından `012_sitl_grid_ned.sql` uygulanır. Grid şeması her araç için yürütme durumunu ve
 hücre başına sahiplik, ziyaret sırası ve ziyaret zamanını saklar.
 `POST /api/missions/:id/sitl-grid` etkin ve üç hazır PX4 aracına atanmış bir
 görev için planı oluşturur. `GET /api/missions/:id/sitl-grid` aynı planı
 güncel ilerlemeyle okur. Uçuşu başlatmak için yerel SITL çalıştırıcısı
 açıkça görev kimliğiyle başlatılır. [Kurulum ve canlı kabul testi](../../docs/px4-sitl-sweep.md)
+
+GNSS'siz tarama için `012_sitl_grid_ned.sql` sonrasında plan isteğinde
+`coordinateFrame: "MISSION_NED"` kullan. [Ortak çerçeve, uçuş ve kabul
+testi komutları](../../docs/px4-ned-grid.md).

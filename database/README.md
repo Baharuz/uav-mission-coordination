@@ -63,7 +63,8 @@ the PostgreSQL boundary. The check in `006_design_checks.sql` expects the
 nine-table delivery schema. It counts the two business functions and the
 mission-history trigger function. Migration 008 changes columns and a view
 without adding a table. Migration 009 adds a nullable event UUID and its
-unique constraint. The optional grid migration 010 adds two tables.
+unique constraint. The optional grid migration 010 adds two tables. Apply 012 after 010 and 011
+to retain geographic grid support and enable shared NED routes.
 
 Set `DATABASE_URL` in the Mission Service and Telemetry Service environments.
 

@@ -25,3 +25,16 @@ test('requires a bounded grid and three connected grounded SITL vehicles', () =>
   assert.throws(() => makeGrid({}, fleet.slice(0, 2)), { status: 409 });
   assert.throws(() => makeGrid({}, [{ ...fleet[0], in_air: true }, ...fleet.slice(1)]), { status: 409 });
 });
+
+test('plans in a shared NED frame without global coordinates', () => {
+  const localFleet = fleet.map(drone => ({
+    ...drone, latitude: null, longitude: null, position_valid: true,
+    mission_frame_id: 'site-ned', mission_north_m: 0, mission_east_m: 0, mission_down_m: 0
+  }));
+  const { runs, cells } = makeGrid({ coordinateFrame: 'MISSION_NED', rows: 3, columns: 1 }, localFleet);
+  assert.deepEqual(runs.map(run => run.mission_frame_id), ['site-ned', 'site-ned', 'site-ned']);
+  assert.deepEqual(cells.map(cell => [cell.north_m, cell.east_m, cell.latitude, cell.longitude]),
+    [[12, 0, null, null], [18, 0, null, null], [24, 0, null, null]]);
+  assert.throws(() => makeGrid({ coordinateFrame: 'MISSION_NED' },
+    [{ ...localFleet[0], mission_frame_id: 'another-origin' }, ...localFleet.slice(1)]), { status: 409 });
+});

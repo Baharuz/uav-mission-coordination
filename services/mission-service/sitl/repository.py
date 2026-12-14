@@ -16,7 +16,7 @@ class SitlRepository:
                 FROM drones d, missions m
                 WHERE r.mission_id = %s AND m.id = r.mission_id AND m.status = 'active'
                   AND d.id = r.drone_id AND d.serial_number = %s AND r.state = 'pending'
-                RETURNING r.drone_id, r.altitude_m
+                RETURNING r.drone_id, r.altitude_m, r.mission_frame_id
                 """, (self.mission_id, self.serial))
             run = await cursor.fetchone()
             if run is not None:
@@ -26,10 +26,18 @@ class SitlRepository:
     async def route(self):
         async with self.db.cursor(row_factory=dict_row) as cursor:
             await cursor.execute("""
-                SELECT visit_order, latitude, longitude FROM sitl_mission_cells
+                SELECT visit_order, latitude, longitude, north_m, east_m FROM sitl_mission_cells
                 WHERE mission_id = %s AND drone_id = %s ORDER BY visit_order
                 """, (self.mission_id, self.drone_id))
             return await cursor.fetchall()
+
+    async def position(self):
+        async with self.db.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute("""
+                SELECT north_m, east_m, down_m, frame_id, mission_frame_id, position_valid
+                FROM v_fleet_status WHERE id = %s
+                """, (self.drone_id,))
+            return await cursor.fetchone()
 
     async def active(self):
         row = await (await self.db.execute(

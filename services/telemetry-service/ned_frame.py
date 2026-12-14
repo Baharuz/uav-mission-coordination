@@ -21,6 +21,13 @@ class NedTransform:
             self.down_m + down,
         )
 
+    def unproject(self, north, east, down):
+        angle = math.radians(self.yaw_degrees)
+        cosine, sine = math.cos(angle), math.sin(angle)
+        north -= self.north_m
+        east -= self.east_m
+        return (cosine * north + sine * east, -sine * north + cosine * east, down - self.down_m)
+
 
 def load_transform(path, serial, system_id):
     config = json.loads(path.read_text())
