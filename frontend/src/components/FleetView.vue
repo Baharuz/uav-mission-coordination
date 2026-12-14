@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import axios from 'axios'
 import { fleetStatus, formatAltitude, formatCoord, formatTime, statusText } from '../utils/format'
 
@@ -35,6 +35,21 @@ const filteredDrones = computed(() => {
 const selectedDrone = computed(() =>
   props.drones.find((d) => Number(d.id) === Number(props.selectedDroneId)) || null
 )
+
+const clock = ref(Date.now())
+let clockTimer
+onMounted(() => { clockTimer = setInterval(() => { clock.value = Date.now() }, 1000) })
+onUnmounted(() => clearInterval(clockTimer))
+
+function nedIsLive(drone) {
+  return drone.position_valid === true &&
+    clock.value - Date.parse(drone.measurement_timestamp) < 6000
+}
+
+function formatNed(north, east, down) {
+  const meters = [north, east, down]
+  return meters.every(Number.isFinite) ? meters.map((value) => value.toFixed(2)).join(' / ') : '—'
+}
 
 function connectionLabel(drone) {
   if (!drone) return '—'
@@ -164,6 +179,54 @@ onMounted(() => {
       </div>
     </section>
 
+    <section v-if="drones.some(drone => drone.measurement_timestamp)" class="panel"
+             aria-labelledby="ned-heading">
+      <div class="panel-heading">
+        <h2 id="ned-heading">Yerel konum</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="compact-table">
+          <thead>
+            <tr>
+              <th>İHA / MAVLink ID</th>
+              <th>Araç N / E / D (m)</th>
+              <th>Görev N / E / D (m)</th>
+              <th>Ölçüm zamanı</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="drone in drones" :key="drone.id">
+              <td>
+                <strong>{{ drone.serial_number }}</strong> · {{ drone.mav_system_id ?? '—' }}
+              </td>
+              <td>
+                <template v-if="drone.measurement_timestamp">
+                  <strong>{{ formatNed(drone.north_m, drone.east_m, drone.down_m) }}</strong>
+                  <div>{{ drone.frame_id }}</div>
+                </template>
+                <template v-else>—</template>
+              </td>
+              <td>
+                <template v-if="nedIsLive(drone) && drone.mission_frame_id">
+                  <strong>{{ formatNed(drone.mission_north_m, drone.mission_east_m, drone.mission_down_m) }}</strong>
+                  <div>{{ drone.mission_frame_id }}</div>
+                </template>
+                <template v-else>—</template>
+              </td>
+              <td>
+                <span v-if="drone.measurement_timestamp" class="conn-pill"
+                      :class="nedIsLive(drone) ? 'online' : 'offline'">
+                  {{ nedIsLive(drone) ? 'Canlı' : 'Güncel değil' }}
+                </span>
+                <span v-else>Ölçüm bekleniyor</span>
+                <div v-if="drone.measurement_timestamp">{{ formatTime(drone.measurement_timestamp, true) }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <div class="split-grid fleet-split">
       <section class="panel" aria-labelledby="fleet-list-heading">
         <div class="panel-heading">
@@ -272,7 +335,11 @@ onMounted(() => {
                 <span>Son irtifa</span>
                 <strong>{{ formatAltitude(selectedDrone.altitude_m) }}</strong>
               </div>
-              <div class="kv-item">
+              <div v-if="nedIsLive(selectedDrone)" class="kv-item">
+                <span>Yerel konum (N / E / D)</span>
+                <strong>{{ formatNed(selectedDrone.north_m, selectedDrone.east_m, selectedDrone.down_m) }} m</strong>
+              </div>
+              <div v-else class="kv-item">
                 <span>Son konum (Enlem, Boylam)</span>
                 <strong>{{ formatCoord(selectedDrone.latitude, selectedDrone.longitude) }}</strong>
               </div>

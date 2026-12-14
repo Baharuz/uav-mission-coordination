@@ -24,3 +24,6 @@ ve hedef veritabanları ayrıydı. Ölçümlerde yalnızca örnek veri kullanıl
 
 Üç araçlı GNSS'siz yerel rota doğrulaması için [kurulum ve test komutları](../px4-ekf2-odometry.md),
 [konsol ve ULog özeti](px4-ekf2-odometry.txt) ve [ham ölçümler](px4-ekf2-odometry.csv).
+
+Canlı NED telemetrisi için [çerçeve kaydı ve test komutları](../px4-ned-telemetry.md)
+ile [üç araçlı PostgreSQL, API ve ATLAS kabul çıktısı](px4-ned-live.txt).

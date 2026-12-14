@@ -129,3 +129,6 @@ UAV-002 kesinti boyunca 15 satırda kaldı. Son ölçümü
 aralığı sırasıyla 1,079 ve 1,041 saniyeydi. Yeniden bağlantıda UAV-002'nin
 aynı seri numarasına 16. satır yazıldı ve üçü de bağlı göründü.
 [Komutlar ve canlı test çıktısı](validation/px4-three-sitl-reconnect-5447991.txt)
+
+GNSS'siz NED telemetrisi için [PostgreSQL migration, ortak görev çerçevesi
+ve ATLAS doğrulaması](px4-ned-telemetry.md).

@@ -1,0 +1,8 @@
+{
+  "mission_frame_id": "gazebo-default-world-ned",
+  "vehicles": {
+    "UAV-001": {"mav_system_id": 1, "north_m": 0, "east_m": 0, "down_m": 0, "yaw_degrees": 0},
+    "UAV-002": {"mav_system_id": 2, "north_m": 0, "east_m": 0, "down_m": 0, "yaw_degrees": 0},
+    "UAV-003": {"mav_system_id": 3, "north_m": 0, "east_m": 0, "down_m": 0, "yaw_degrees": 0}
+  }
+}

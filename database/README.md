@@ -18,7 +18,7 @@ psql -v ON_ERROR_STOP=1 -d uav_missions -f database/003_seed.sql
 
 For database roles, create `uav_app` and `uav_viewer` with private passwords,
 then run `004_permissions.sql`, `007_mission_status_history.sql` and
-`008_px4_telemetry.sql` and `009_telemetry_event_id.sql` in that order
+`008_px4_telemetry.sql`, `009_telemetry_event_id.sql` and `011_px4_ned_telemetry.sql` in that order
 as an administrator. The viewer reads views and mission status history;
 the application role can modify operational records. `v_users_masked` exposes
 masked email addresses. Do not expose the underlying `users` table to viewers.

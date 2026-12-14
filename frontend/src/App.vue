@@ -19,6 +19,8 @@ const loading = ref(false)
 const loaded = ref(false)
 const error = ref('')
 const updatedAt = ref(null)
+let fleetPoll
+let fleetRequest
 
 const validPages = ['overview', 'missions', 'fleet', 'alerts', 'users', 'system']
 const activePage = ref('overview')
@@ -131,6 +133,7 @@ function openAlert(alertId) {
 
 async function loadDashboard() {
   if (!apiKey.value.trim()) return
+  fleetRequest?.abort()
   loading.value = true
   error.value = ''
   try {
@@ -183,7 +186,24 @@ async function loadDashboard() {
   }
 }
 
+async function refreshFleet() {
+  if (!loaded.value || loading.value || activePage.value !== 'fleet' || fleetRequest) return
+  const request = new AbortController()
+  fleetRequest = request
+  try {
+    const { data } = await axios.get(`${api}/api/fleet`, {
+      headers: { 'x-api-key': apiKey.value.trim() }, signal: request.signal, timeout: 5000
+    })
+    if (!request.signal.aborted && !loading.value) drones.value = data
+  } catch (requestError) {
+    if (!request.signal.aborted && requestError.response?.status === 401) lockDashboard()
+  } finally {
+    fleetRequest = null
+  }
+}
+
 function lockDashboard() {
+  fleetRequest?.abort()
   apiKey.value = ''
   role.value = ''
   drones.value = []
@@ -200,10 +220,13 @@ function lockDashboard() {
 
 onMounted(() => {
   syncFromHash()
+  fleetPoll = window.setInterval(refreshFleet, 2000)
   window.addEventListener('hashchange', syncFromHash)
 })
 
 onUnmounted(() => {
+  window.clearInterval(fleetPoll)
+  fleetRequest?.abort()
   window.removeEventListener('hashchange', syncFromHash)
 })
 </script>
