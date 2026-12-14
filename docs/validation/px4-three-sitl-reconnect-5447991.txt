@@ -1,0 +1,37 @@
+Three PX4 SITL telemetry streams — 2026-12-10, Europe/Istanbul
+fix/local-startup @ 5447991 · Ubuntu 24.04 · Gazebo Harmonic 8.15.0 · MAVSDK 4.3.0
+PostgreSQL 16.16 · atlas_px4_fleet_5447991 · migrations 001–004 and 007–009
+Mission Service 127.0.0.1:3601 · Gateway 127.0.0.1:3600 · vehicles on the ground
+Existing three SITL instances reused. Existing grid runner replaced by telemetry-only px4_fleet.py.
+Command: python3 -B -u services/telemetry-service/px4_fleet.py
+Command: python3 -B -u scripts/verify-px4-fleet.py --reconnect
+UAV-001 instance=0 MAV_SYS_ID=1 UDP 14580 → 14540
+UAV-002 instance=1 MAV_SYS_ID=2 UDP 14581 → 14541
+UAV-003 instance=2 MAV_SYS_ID=3 UDP 14582 → 14542
+
+BEFORE UAV-001 drone_id=1 connected=True rows=8 last_seen=2026-12-10T12:13:41.706979+03:00 lat=47.397971 lon=8.546164 alt=0.00 battery=100
+BEFORE UAV-002 drone_id=2 connected=True rows=7 last_seen=2026-12-10T12:13:41.973956+03:00 lat=47.397972 lon=8.546204 alt=0.00 battery=100
+BEFORE UAV-003 drone_id=3 connected=True rows=7 last_seen=2026-12-10T12:13:41.501471+03:00 lat=47.397997 lon=8.546164 alt=0.00 battery=100
+READY: stop only PX4 instance 1 (UAV-002); keep Gazebo and all readers running
+AFTER UAV-001 drone_id=1 connected=True rows=26 last_seen=2026-12-10T12:14:00.038661+03:00 lat=47.397971 lon=8.546164 alt=0.03 battery=100
+AFTER UAV-002 drone_id=2 connected=False rows=15 last_seen=2026-12-10T12:13:50.065929+03:00 lat=47.397972 lon=8.546204 alt=0.00 battery=100
+AFTER UAV-003 drone_id=3 connected=True rows=25 last_seen=2026-12-10T12:13:59.630445+03:00 lat=47.397997 lon=8.546164 alt=0.00 battery=100
+UAV-001 maximum recorded sample gap: 1.079s
+UAV-003 maximum recorded sample gap: 1.041s
+PASS: correct serials, PostgreSQL/REST agree, disconnected sample retained, both peers kept updating
+READY: restart only PX4 instance 1 (UAV-002)
+RECONNECTED UAV-001 drone_id=1 connected=True rows=42 last_seen=2026-12-10T12:14:16.188826+03:00 lat=47.397971 lon=8.546164 alt=0.03 battery=100
+RECONNECTED UAV-002 drone_id=2 connected=True rows=16 last_seen=2026-12-10T12:14:16.101237+03:00 lat=47.397972 lon=8.546204 alt=0.00 battery=99
+RECONNECTED UAV-003 drone_id=3 connected=True rows=41 last_seen=2026-12-10T12:14:15.782518+03:00 lat=47.397997 lon=8.546164 alt=0.00 battery=100
+PASS: all three streams resumed or continued under the same serials
+
+MAVSDK link evidence (ANSI colors removed):
+[12:13:34|Info ] New system on: 127.0.0.1:14581 (system ID: 2) (udp_connection.cpp:283)
+[12:13:34|Info ] New system on: 127.0.0.1:14580 (system ID: 1) (udp_connection.cpp:283)
+[12:13:34|Info ] New system on: 127.0.0.1:14582 (system ID: 3) (udp_connection.cpp:283)
+INFO Connected to MAVLink system 3 (UAV-003)
+INFO Connected to MAVLink system 1 (UAV-001)
+[12:13:34|Debug] Discovered component Autopilot (system ID: 2, component ID: 1) (system_impl.cpp:663)
+INFO Connected to MAVLink system 2 (UAV-002)
+[12:13:51|Info ] Heartbeats from system 2 timed out (system_impl.cpp:438)
+[12:14:14|Debug] Discovered component Autopilot (system ID: 2, component ID: 1) (system_impl.cpp:663)

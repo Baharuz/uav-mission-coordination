@@ -83,10 +83,10 @@ python -B services/telemetry-service/px4_fleet.py
 `GATEWAY_URL` değerini doğrulama terminaline aktarın:
 
 ```sh
-python -B scripts/verify-px4-fleet.py
+python -B scripts/verify-px4-fleet.py --reconnect
 ```
 
-`READY` satırından sonra yalnızca instance 1 terminalinde Ctrl+C kullanın.
+İlk `READY` satırından sonra yalnızca instance 1 terminalinde Ctrl+C kullanın.
 Gazebo, okuyucular ve diğer iki PX4 örneği çalışmaya devam etsin. Test,
 `telemetry` satır sayılarını, `v_latest_telemetry` son ölçümünü ve
 `/api/fleet` yanıtını seri numarasıyla eşler. Kesinti görüldükten sonra
@@ -94,8 +94,8 @@ iki saniye arayla dört gözlem alır. Kesilen aracın son ölçümü ile satır
 sayısı sabit kalmalı, iki aktif aracın her gözlemde satır sayısı ve son
 ölçüm zamanı artmalıdır.
 
-Testten sonra aynı Gazebo modeliyle yeniden bağlanmak için instance 1'in
-çalışma dizininde:
+İkinci `READY` satırından sonra aynı Gazebo modeliyle yeniden bağlanmak için
+instance 1'in çalışma dizininde:
 
 ```sh
 PX4_GZ_STANDALONE=1 PX4_SYS_AUTOSTART=4001 PX4_SIM_MODEL=gz_x500 \
@@ -110,3 +110,22 @@ sabit kaldı. UAV-001 ve UAV-003 için en uzun örnekleme aralıkları sırasıy
 UAV-002 yeniden başlatılınca üç araç tekrar bağlı göründü.
 
 [Ham doğrulama çıktısı](validation/px4-three-sitl.txt)
+
+### Güncel dalda tekrar testi
+
+`5447991` commit'inde üç çalışan PX4 örneği aynı Gazebo dünyasında yeniden
+kullanıldı. Okuyucular depo kökünden `px4_fleet.py` ile yeniden başlatıldı.
+Ölçümler PostgreSQL 16.16 üzerindeki ayrı `atlas_px4_fleet_5447991`
+veritabanına yazıldı. Bu veritabanına 001–004 ve 007–009 uygulandı.
+Mission Service 3601, API Gateway 3600 portunda çalıştırıldı. Kontrol
+komutu, test bağlantısı ve izleyici anahtarı ortamdayken şuydu:
+
+```sh
+GATEWAY_URL=http://127.0.0.1:3600 python3 -B -u scripts/verify-px4-fleet.py --reconnect
+```
+
+UAV-002 kesinti boyunca 15 satırda kaldı. Son ölçümü
+`12:13:50.065929+03:00` olarak korundu. Diğer iki aracın en uzun örnekleme
+aralığı sırasıyla 1,079 ve 1,041 saniyeydi. Yeniden bağlantıda UAV-002'nin
+aynı seri numarasına 16. satır yazıldı ve üçü de bağlı göründü.
+[Komutlar ve canlı test çıktısı](validation/px4-three-sitl-reconnect-5447991.txt)

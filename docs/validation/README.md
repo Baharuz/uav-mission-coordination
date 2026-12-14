@@ -14,10 +14,13 @@ SITL grid migration'ı 010 isteğe bağlıdır.
 | Ayrı Apache jUDDI yayınlama, keşif ve keşfedilen SOAP çağrısı | [jUDDI/SOAP çıktısı](juddi-external.txt) |
 | Migration tekrar uygulama, AMQP yeniden teslim ve SQL işlem örneği | [Uzlaştırma testleri](migration-reconciliation.txt) |
 | Dal farkları, grid ve görev panosu | [Teslim kontrolü](../delivery-review.md) |
-| Üç PX4 örneğiyle bağlantı kesme ve tekrar bağlanma | [PX4 filo çıktısı](px4-three-sitl.txt) |
+| Üç PX4 örneğiyle bağlantı kesme ve tekrar bağlanma | [Güncel PX4 filo çıktısı](px4-three-sitl-reconnect-5447991.txt), [önceki koşu](px4-three-sitl.txt) |
 | İsteğe bağlı SITL grid kalkış, ziyaret, dönüş ve yeniden bağlantı | [Grid kabul çıktısı](px4-sitl-sweep.txt) |
 
 Ubuntu uygulama koşusu mevcut ayrılmış PostgreSQL 19.0 örneğinde, CI ile
 aynı temel migration listesiyle yürütüldü. 009 eklendikten sonra smoke testleri tekrar çalıştırıldı. Katalog, yedekleme ve performans
 ölçümleri PostgreSQL 16.16 üzerinde aynı şemayla yapıldı. Yedeğin kaynak
 ve hedef veritabanları ayrıydı. Ölçümlerde yalnızca örnek veri kullanıldı.
+
+Üç araçlı GNSS'siz yerel rota doğrulaması için [kurulum ve test komutları](../px4-ekf2-odometry.md),
+[konsol ve ULog özeti](px4-ekf2-odometry.txt) ve [ham ölçümler](px4-ekf2-odometry.csv).
