@@ -4,6 +4,7 @@ const cors = require("cors");
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 const path = require("path");
+const { createWeatherService } = require("../weather-service/current-weather");
 const { createSystemStatusChecker } = require("./system-status");
 const { timingSafeEqual } = require("crypto");
 
@@ -95,6 +96,15 @@ async function forwardMissionRequest(req, res) {
 }
 
 const canRead = requireRole("viewer", "operator", "admin");
+const currentWeather = createWeatherService();
+app.get("/api/weather", canRead, async (req, res) => {
+  try {
+    res.json(await currentWeather());
+  } catch {
+    res.status(503).json({ error: "Hava durumu verisine şu anda ulaşılamıyor." });
+  }
+});
+
 const canWrite = requireRole("operator", "admin");
 app.get(["/api/fleet", "/api/fleet/:id/telemetry", "/api/missions", "/api/alerts",
   "/api/missions/:id/history", "/api/missions/:id/details", "/api/missions/:id/sitl-grid", "/api/mission-status-history"], canRead, forwardMissionRequest);

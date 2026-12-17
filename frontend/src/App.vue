@@ -6,6 +6,7 @@ import FleetView from './components/FleetView.vue'
 import AlertsView from './components/AlertsView.vue'
 import UsersView from './components/UsersView.vue'
 import SystemStatusView from './components/SystemStatusView.vue'
+import WeatherCard from './components/WeatherCard.vue'
 import { fleetStatus, formatTime, roleText, severityText, statusText } from './utils/format'
 
 const api = import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -339,6 +340,8 @@ onUnmounted(() => {
             <article class="metric"><div class="metric-label">FİLO BOYUTU <span>◫</span></div><strong>{{ drones.length }}</strong><p>Kayıtlı hava aracı</p></article>
             <article class="metric alert-metric"><div class="metric-label">AÇIK UYARI <span>△</span></div><strong>{{ alerts.length }}</strong><p>{{ criticalAlerts }} kritik uyarı</p></article>
           </section>
+
+          <WeatherCard :api="api" :api-key="apiKey" />
 
           <div class="main-grid">
             <section id="missions" class="panel missions-panel" aria-labelledby="missions-title">
