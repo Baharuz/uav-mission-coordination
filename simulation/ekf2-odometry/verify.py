@@ -73,6 +73,7 @@ class Vehicle:
         self.params = {}
         self.origin = None
         self.truth_origin = None
+        self.vision_origin = None
         self.target = None
 
     def read(self):
@@ -147,7 +148,11 @@ def run(output):
                 continue
             measurement = gaze.sample(vehicle.model, delay)
             if measurement is not None:
-                vehicle.vision(measurement, bias, stddev)
+                if vehicle.vision_origin is None:
+                    vehicle.vision_origin = measurement[:2]
+                north, east, down = measurement
+                origin_north, origin_east = vehicle.vision_origin
+                vehicle.vision((north - origin_north, east - origin_east, down), bias, stddev)
             vehicle.setpoint()
         time.sleep(0.07)
 
@@ -160,10 +165,15 @@ def run(output):
         raise RuntimeError(message)
 
     try:
-        for _ in range(20):
-            tick()
-        if any("HEARTBEAT" not in v.messages for v in fleet):
-            raise RuntimeError("Three matching local SITL heartbeats are required")
+        try:
+            wait_for(
+                lambda: all("HEARTBEAT" in v.messages for v in fleet),
+                20,
+                "Three matching local SITL heartbeats are required",
+            )
+        except RuntimeError as error:
+            missing = ", ".join(v.serial for v in fleet if "HEARTBEAT" not in v.messages)
+            raise RuntimeError(f"{error}. Missing: {missing}") from error
         for v in fleet:
             v.request()
             v.command(MAV.MAV_CMD_SET_MESSAGE_INTERVAL, MAV.MAVLINK_MSG_ID_ESTIMATOR_STATUS, 200000)
