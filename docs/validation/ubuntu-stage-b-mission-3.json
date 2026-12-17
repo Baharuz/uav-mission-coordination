@@ -1,0 +1,123 @@
+{
+  "summary": {
+    "mission_id": 3,
+    "visited_cells": 6,
+    "landed_vehicles": 3,
+    "airborne_telemetry_samples": {
+      "UAV-001": 21,
+      "UAV-002": 30,
+      "UAV-003": 28
+    }
+  },
+  "plan": {
+    "runs": [
+      {
+        "mission_id": "3",
+        "drone_id": "1",
+        "altitude_m": 8,
+        "state": "landed",
+        "updated_at": "2026-12-17T13:06:25.953Z",
+        "mission_frame_id": "gazebo-default-world-ned",
+        "serial_number": "UAV-001"
+      },
+      {
+        "mission_id": "3",
+        "drone_id": "2",
+        "altitude_m": 12,
+        "state": "landed",
+        "updated_at": "2026-12-17T13:06:35.177Z",
+        "mission_frame_id": "gazebo-default-world-ned",
+        "serial_number": "UAV-002"
+      },
+      {
+        "mission_id": "3",
+        "drone_id": "3",
+        "altitude_m": 16,
+        "state": "landed",
+        "updated_at": "2026-12-17T13:06:33.098Z",
+        "mission_frame_id": "gazebo-default-world-ned",
+        "serial_number": "UAV-003"
+      }
+    ],
+    "cells": [
+      {
+        "mission_id": "3",
+        "cell_row": 1,
+        "cell_column": 1,
+        "drone_id": "1",
+        "visit_order": 1,
+        "north_m": "6.50",
+        "east_m": "1.50",
+        "latitude": null,
+        "longitude": null,
+        "visited_at": "2026-12-17T13:06:04.116Z",
+        "serial_number": "UAV-001"
+      },
+      {
+        "mission_id": "3",
+        "cell_row": 1,
+        "cell_column": 2,
+        "drone_id": "1",
+        "visit_order": 2,
+        "north_m": "6.50",
+        "east_m": "4.50",
+        "latitude": null,
+        "longitude": null,
+        "visited_at": "2026-12-17T13:06:06.244Z",
+        "serial_number": "UAV-001"
+      },
+      {
+        "mission_id": "3",
+        "cell_row": 2,
+        "cell_column": 1,
+        "drone_id": "2",
+        "visit_order": 2,
+        "north_m": "9.50",
+        "east_m": "1.50",
+        "latitude": null,
+        "longitude": null,
+        "visited_at": "2026-12-17T13:06:10.174Z",
+        "serial_number": "UAV-002"
+      },
+      {
+        "mission_id": "3",
+        "cell_row": 2,
+        "cell_column": 2,
+        "drone_id": "2",
+        "visit_order": 1,
+        "north_m": "9.50",
+        "east_m": "4.50",
+        "latitude": null,
+        "longitude": null,
+        "visited_at": "2026-12-17T13:06:07.341Z",
+        "serial_number": "UAV-002"
+      },
+      {
+        "mission_id": "3",
+        "cell_row": 3,
+        "cell_column": 1,
+        "drone_id": "3",
+        "visit_order": 1,
+        "north_m": "12.50",
+        "east_m": "1.50",
+        "latitude": null,
+        "longitude": null,
+        "visited_at": "2026-12-17T13:06:06.339Z",
+        "serial_number": "UAV-003"
+      },
+      {
+        "mission_id": "3",
+        "cell_row": 3,
+        "cell_column": 2,
+        "drone_id": "3",
+        "visit_order": 2,
+        "north_m": "12.50",
+        "east_m": "4.50",
+        "latitude": null,
+        "longitude": null,
+        "visited_at": "2026-12-17T13:06:08.110Z",
+        "serial_number": "UAV-003"
+      }
+    ]
+  }
+}
