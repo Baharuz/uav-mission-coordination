@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import axios from 'axios'
+import RunObservations from './RunObservations.vue'
 import { formatTime, statusText } from '../utils/format'
 
 const props = defineProps({
@@ -560,5 +561,6 @@ onMounted(() => {
         </section>
       </div>
     </div>
+    <RunObservations v-if="selectedMissionId" :api="api" :api-key="apiKey" :mission-id="selectedMissionId" />
   </div>
 </template>

@@ -179,7 +179,7 @@ onMounted(() => {
       </div>
     </section>
 
-    <section v-if="drones.some(drone => drone.measurement_timestamp)" class="panel"
+    <section v-if="drones.length" class="panel"
              aria-labelledby="ned-heading">
       <div class="panel-heading">
         <h2 id="ned-heading">Yerel konum</h2>
@@ -192,6 +192,7 @@ onMounted(() => {
               <th>Araç N / E / D (m)</th>
               <th>Görev N / E / D (m)</th>
               <th>Ölçüm zamanı</th>
+              <th>Yatay belirsizlik</th>
             </tr>
           </thead>
           <tbody>
@@ -218,8 +219,15 @@ onMounted(() => {
                       :class="nedIsLive(drone) ? 'online' : 'offline'">
                   {{ nedIsLive(drone) ? 'Canlı' : 'Güncel değil' }}
                 </span>
-                <span v-else>Ölçüm bekleniyor</span>
+                <span v-else>Ölçüm eksik</span>
                 <div v-if="drone.measurement_timestamp">{{ formatTime(drone.measurement_timestamp, true) }}</div>
+              </td>
+              <td>
+                <template v-if="Number.isFinite(drone.horizontal_uncertainty_m)">
+                  {{ drone.horizontal_uncertainty_m.toFixed(2) }} m
+                  <div>{{ formatTime(drone.uncertainty_received_at, true) }}</div>
+                </template>
+                <template v-else>Eksik</template>
               </td>
             </tr>
           </tbody>

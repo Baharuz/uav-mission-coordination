@@ -27,6 +27,7 @@ psql -v ON_ERROR_STOP=1 -d uav_missions -f database/007_mission_status_history.s
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/008_px4_telemetry.sql
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/009_telemetry_event_id.sql
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/011_px4_ned_telemetry.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/013_run_observations.sql
 ```
 
 With Node 22.18+ or 24.12+, start Mission Service in its own terminal:

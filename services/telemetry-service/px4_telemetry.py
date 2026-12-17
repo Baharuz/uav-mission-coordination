@@ -28,7 +28,8 @@ async def collect(stream, measurements, field):
 
 async def request_rates(telemetry):
     for setter, rate in ((telemetry.set_rate_battery, 2),
-                         (telemetry.set_rate_position_velocity_ned, 5)):
+                         (telemetry.set_rate_position_velocity_ned, 5),
+                         (telemetry.set_rate_odometry, 5)):
         try:
             await asyncio.wait_for(setter(rate), timeout=3)
         except (TimeoutError, TelemetryError) as exc:
@@ -48,6 +49,19 @@ async def watch_connection(stream, measurements, telemetry):
 def fresh(measurements, field, now):
     reading = measurements.get(field)
     return reading if reading and now - reading[1] < MAX_AGE_SECONDS else None
+
+
+def horizontal_uncertainty(local_reading, odometry):
+    if not local_reading or not odometry or abs(local_reading[1] - odometry[1]) > 1:
+        return None
+    covariance = odometry[0].pose_covariance
+    values = covariance.covariance_matrix if covariance else ()
+    if not values or len(values) != 21:
+        return None
+    north, east = values[0], values[6]
+    if not all(math.isfinite(value) and value >= 0 for value in (north, east)):
+        return None
+    return math.hypot(math.sqrt(north), math.sqrt(east))
 
 
 def get_sample(measurements, now, system_id, frame_id, transform=None):
@@ -86,7 +100,12 @@ def get_sample(measurements, now, system_id, frame_id, transform=None):
     if valid and -down < 999999.995 and (altitude is None or not health[0].is_global_position_ok):
         altitude = max(0, -down)
 
-    return dict(lat=lat, lon=lon, altitude=altitude, battery=round(percent),
+    odometry = fresh(measurements, "odometry", now)
+    uncertainty = horizontal_uncertainty(local_reading, odometry) if valid else None
+    return dict(horizontal_uncertainty_m=uncertainty,
+                uncertainty_received_at=odometry[2] if uncertainty is not None else None,
+                uncertainty_source="PX4 ODOMETRY" if uncertainty is not None else None,
+                lat=lat, lon=lon, altitude=altitude, battery=round(percent),
                 in_air=in_air[0], observed_at=datetime.now(timezone.utc),
                 north_m=north, east_m=east, down_m=down,
                 coordinate_frame="LOCAL_NED" if local_reading else None,
@@ -145,6 +164,7 @@ async def run(database_url, serial, address, system_id, execute=None, transform=
                 tasks.create_task(collect(telemetry.subscribe_battery(), measurements, "battery"))
                 tasks.create_task(collect(telemetry.subscribe_in_air(), measurements, "in_air"))
                 tasks.create_task(collect(telemetry.subscribe_position_velocity_ned(), measurements, "local"))
+                tasks.create_task(collect(telemetry.subscribe_odometry(), measurements, "odometry"))
                 tasks.create_task(collect(telemetry.subscribe_health(), measurements, "health"))
                 frame_id = f"{serial}:ned:{uuid4().hex}"
                 tasks.create_task(persist(repository, measurements, actual_id, frame_id, transform))

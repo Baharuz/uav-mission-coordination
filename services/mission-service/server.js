@@ -3,6 +3,7 @@ const { Pool } = require('pg');
 const MissionRepository = require('./repositories/mission-repository');
 const DashboardRepository = require('./repositories/dashboard-repository');
 const MissionService = require('./mission-service');
+const RunObservations = require('./repositories/run-observations');
 const { MissionError, id } = require('./domain/mission');
 
 if (!process.env.DATABASE_URL) throw new Error('Mission Service requires DATABASE_URL');
@@ -11,6 +12,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL, connectionTi
 pool.on('error', error => console.error('Mission database connection lost:', error.code));
 const missions = new MissionService(new MissionRepository(pool));
 const dashboard = new DashboardRepository(pool);
+const runObservations = new RunObservations(pool);
 const app = express();
 app.use(express.json());
 
@@ -38,6 +40,12 @@ app.post('/missions/:id/sitl-grid', async (req, res) => {
 });
 app.get('/missions/:id/sitl-grid', async (req, res) => res.json(await missions.sitlProgress(req.params.id)));
 app.get('/missions/:id/details', async (req, res) => res.json(await missions.details(req.params.id)));
+app.get('/missions/:id/observations', async (req, res) => {
+  res.json(await runObservations.read(req.params.id));
+});
+app.post('/missions/:id/handoffs', async (req, res) => {
+  res.status(201).json(await runObservations.recordHandoff(req.params.id, req.body));
+});
 app.get('/mission-status-history', async (req, res) => res.json(await missions.recentHistory()));
 app.get('/health', async (req, res) => {
   await dashboard.checkConnection();

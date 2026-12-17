@@ -29,7 +29,9 @@ class DashboardRepository {
         'SELECT f.*, d.created_at FROM v_fleet_status f JOIN drones d ON d.id = f.id WHERE f.id = $1', [id]),
       this.db.query(
         `SELECT t.id, t.drone_id, t.mission_id, m.name AS mission_name,
-           t.recorded_at, t.latitude, t.longitude, t.altitude_m, t.battery_percent
+           t.recorded_at, t.latitude, t.longitude, t.altitude_m, t.battery_percent,
+           t.north_m, t.east_m, t.down_m, t.measurement_timestamp, t.position_valid,
+           t.horizontal_uncertainty_m, t.uncertainty_received_at, t.uncertainty_source
          FROM telemetry t LEFT JOIN missions m ON m.id = t.mission_id
          WHERE t.drone_id = $1 ORDER BY t.recorded_at DESC, t.id DESC LIMIT $2`, [id, limit]),
       this.db.query(
