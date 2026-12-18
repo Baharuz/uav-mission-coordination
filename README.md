@@ -49,3 +49,10 @@ keys demonstrate role separation; individual user login and audit trails are
 not implemented.
 The existing `/api/drones` gRPC endpoint remains a separate telemetry demo and
 requires `node services/telemetry-service/server.js`.
+
+
+## SOA gereksinimleri
+
+Altı katmanlı mimari ve Mermaid diyagramı için [SOA mimarisi](docs/soa-architecture.md), WSDL/XML isteği, gRPC çağrısı, ATLAS görev oluşturma ve Open-Meteo gösterimi için [SOA canlı demo](docs/soa-demo.md) dosyalarına bakın.
+
+Yeni görev oluşturma için operatör veya yönetici API anahtarı ve veritabanındaki operatör/yönetici kullanıcısının kimliği gerekir. WSDL `GET /soap/mission?wsdl` adresinde; SOAP işlemi `POST /soap/mission` adresindedir. Hava durumu `GET /api/weather` üzerinden sunulur ve Open-Meteo erişimi gerektirir.
