@@ -123,11 +123,11 @@ app.get("/soap/mission", (req, res) => {
 app.post("/soap/mission", express.text({ type: ["text/xml", "application/soap+xml"], limit: "32kb" }), requireRole("operator", "admin"), async (req, res) => {
   const xml = req.body;
   const body = typeof xml === "string" && !/<!DOCTYPE|<!ENTITY/i.test(xml)
-    ? xml.match(/<(?:[\\w.-]+:)?Body\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?Body>/i)?.[1]
+    ? xml.match(/<(?:[\w.-]+:)?Body\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?Body>/i)?.[1]
     : null;
-  const request = body?.match(/<(?:[\\w.-]+:)?CreateMissionRequest\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?CreateMissionRequest>/i)?.[1];
-  const name = request?.match(/<(?:[\\w.-]+:)?name>([^<]*)<\\/(?:[\\w.-]+:)?name>/i)?.[1];
-  const createdBy = request?.match(/<(?:[\\w.-]+:)?createdBy>([^<]*)<\\/(?:[\\w.-]+:)?createdBy>/i)?.[1];
+  const request = body?.match(/<(?:[\w.-]+:)?CreateMissionRequest\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?CreateMissionRequest>/i)?.[1];
+  const name = request?.match(/<(?:[\w.-]+:)?name>([^<]*)<\/(?:[\w.-]+:)?name>/i)?.[1];
+  const createdBy = request?.match(/<(?:[\w.-]+:)?createdBy>([^<]*)<\/(?:[\w.-]+:)?createdBy>/i)?.[1];
   if (!request || name == null || createdBy == null || /&/.test(name)) {
     return res.status(400).type("application/xml").send('<soap:Fault xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><faultcode>soap:Client</faultcode><faultstring>Invalid CreateMissionRequest</faultstring></soap:Fault>');
   }
