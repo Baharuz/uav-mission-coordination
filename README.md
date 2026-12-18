@@ -56,3 +56,11 @@ requires `node services/telemetry-service/server.js`.
 Altı katmanlı mimari ve Mermaid diyagramı için [SOA mimarisi](docs/soa-architecture.md), WSDL/XML isteği, gRPC çağrısı, ATLAS görev oluşturma ve Open-Meteo gösterimi için [SOA canlı demo](docs/soa-demo.md) dosyalarına bakın.
 
 Yeni görev oluşturma için operatör veya yönetici API anahtarı ve veritabanındaki operatör/yönetici kullanıcısının kimliği gerekir. WSDL `GET /soap/mission?wsdl` adresinde; SOAP işlemi `POST /soap/mission` adresindedir. Hava durumu `GET /api/weather` üzerinden sunulur ve Open-Meteo erişimi gerektirir.
+
+## API doğrulama ve Postman
+
+`services/api-gateway` klasöründe `npm test` çalıştırın. Testler Open-Meteo başarısını, geçersiz koordinatları, sağlayıcı HTTP hatasını, bağlantı kopmasını ve eksik yanıtı kapsar. Gerçek servis erişimini doğrulamak için API çalışırken `GET /api/weather?latitude=39.93&longitude=32.86` isteğini izleyici anahtarıyla gönderin; internet bağlantısı gerekir.
+
+[Postman koleksiyonunu](postman/uav-soa.postman_collection.json) içe aktarın. `baseUrl`, `apiKey` ve `creatorId` değişkenlerini ayarlayın. Görev oluşturma isteklerinde operatör/yönetici anahtarı, okuma isteklerinde en az izleyici anahtarı kullanılır. Koleksiyon WSDL, SOAP XML, gRPC geçit çağrısı, görev ve hava durumu isteklerini içerir.
+
+ATLAS, API bağlantısı koptuğunda veya servis kullanılamadığında hata ve **Yeniden dene** düğmesini gösterir. Hava durumu alınamazsa ilgili kartta uyarı görünür; **Yenile** ile tekrar istenir.
