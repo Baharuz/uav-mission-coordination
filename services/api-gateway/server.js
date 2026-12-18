@@ -6,6 +6,8 @@ const protoLoader = require("@grpc/proto-loader");
 const path = require("path");
 const { timingSafeEqual } = require("crypto");
 const { Pool } = require("pg");
+const fs = require("fs");
+const { createMission, validId } = require("./mission-service");
 
 require("dotenv").config();
 
@@ -95,10 +97,70 @@ app.get("/api/alerts", requireRole("viewer", "operator", "admin"), (req, res) =>
 app.get("/api/users", requireRole("admin"), (req, res) => queryEndpoint(res,
   "SELECT * FROM v_users_masked ORDER BY id"));
 
-function validId(value) {
-  const id = Number(value);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-}
+
+app.post("/api/missions", requireRole("operator", "admin"), async (req, res) => {
+  try {
+    const mission = await createMission(pool, req.body || {});
+    res.status(201).json(mission);
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    console.error("Mission creation failed:", error);
+    res.status(503).json({ error: "Database unavailable" });
+  }
+});
+
+const xmlEscape = value => String(value).replace(/[<>&"']/g, character =>
+  ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[character]);
+
+app.get("/soap/mission", (req, res) => {
+  if (!Object.prototype.hasOwnProperty.call(req.query, "wsdl")) return res.status(404).end();
+  const endpoint = process.env.SOAP_PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}/soap/mission`;
+  const wsdl = fs.readFileSync(path.join(__dirname, "mission.wsdl"), "utf8")
+    .replace("http://localhost:3000/soap/mission", xmlEscape(endpoint));
+  res.type("application/xml").send(wsdl);
+});
+
+app.post("/soap/mission", express.text({ type: ["text/xml", "application/soap+xml"], limit: "32kb" }), requireRole("operator", "admin"), async (req, res) => {
+  const xml = req.body;
+  const body = typeof xml === "string" && !/<!DOCTYPE|<!ENTITY/i.test(xml)
+    ? xml.match(/<(?:[\\w.-]+:)?Body\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?Body>/i)?.[1]
+    : null;
+  const request = body?.match(/<(?:[\\w.-]+:)?CreateMissionRequest\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?CreateMissionRequest>/i)?.[1];
+  const name = request?.match(/<(?:[\\w.-]+:)?name>([^<]*)<\\/(?:[\\w.-]+:)?name>/i)?.[1];
+  const createdBy = request?.match(/<(?:[\\w.-]+:)?createdBy>([^<]*)<\\/(?:[\\w.-]+:)?createdBy>/i)?.[1];
+  if (!request || name == null || createdBy == null || /&/.test(name)) {
+    return res.status(400).type("application/xml").send('<soap:Fault xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><faultcode>soap:Client</faultcode><faultstring>Invalid CreateMissionRequest</faultstring></soap:Fault>');
+  }
+  try {
+    const mission = await createMission(pool, { name, createdBy });
+    res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><CreateMissionResponse xmlns="urn:uav:mission"><id>${mission.id}</id><name>${xmlEscape(mission.name)}</name><status>${xmlEscape(mission.status)}</status></CreateMissionResponse></soap:Body></soap:Envelope>`);
+  } catch (error) {
+    const status = error.status || 503;
+    res.status(status).type("application/xml").send(`<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:${status === 400 ? "Client" : "Server"}</faultcode><faultstring>${xmlEscape(error.status ? error.message : "Database unavailable")}</faultstring></soap:Fault></soap:Body></soap:Envelope>`);
+  }
+});
+
+app.get("/api/weather", requireRole("viewer", "operator", "admin"), async (req, res) => {
+  const latitude = Number(req.query.latitude ?? 39.93);
+  const longitude = Number(req.query.longitude ?? 32.86);
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    return res.status(400).json({ error: "Valid latitude and longitude are required" });
+  }
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.searchParams.set("latitude", String(latitude));
+  url.searchParams.set("longitude", String(longitude));
+  url.searchParams.set("current", "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code");
+  url.searchParams.set("timezone", "auto");
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
+    const data = await response.json();
+    res.json({ source: "Open-Meteo", latitude: data.latitude, longitude: data.longitude, current: data.current, current_units: data.current_units });
+  } catch (error) {
+    console.error("Weather request failed:", error);
+    res.status(503).json({ error: "Weather service unavailable" });
+  }
+});
 
 app.post("/api/missions/:id/assign", requireRole("operator", "admin"), async (req, res) => {
   const missionId = validId(req.params.id);
