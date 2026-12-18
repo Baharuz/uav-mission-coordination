@@ -216,7 +216,7 @@ function lockDashboard() {
                   <small>{{ item.plan }} · {{ item.buffersHit }} hit / {{ item.buffersRead }} read</small>
                 </div>
               </div>
-              <div class="experiment-note"><strong>Ölçüm koşulları</strong><p>{{ experiments.method }}</p><p>{{ experiments.caveat }}</p><a href="https://github.com/Baharuz/uav-mission-coordination/blob/main/database/performance-results.md" target="_blank" rel="noopener noreferrer">Kaynak ölçümler ↗</a></div>
+              <div class="experiment-note"><strong>Ölçüm koşulları</strong><p>{{ experiments.method }}</p><p>{{ experiments.caveat }}</p><a href="https://github.com/Baharuz/uav-mission-coordination/blob/feat/soa-requirements/database/performance-results.md" target="_blank" rel="noopener noreferrer">Kaynak ölçümler ↗</a></div>
             </div>
           </template>
           <p v-else class="empty-state">{{ experimentsError || 'Deney sonuçları yükleniyor…' }}</p>
