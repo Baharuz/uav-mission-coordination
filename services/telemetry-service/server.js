@@ -26,12 +26,18 @@ function getDrones(call, callback) {
   callback(null, { drones });
 }
 
+function createServer() {
 const server = new grpc.Server();
 
 server.addService(telemetryProto.TelemetryService.service, {
   GetDrones: getDrones
 });
 
+return server;
+}
+
+if (require.main === module) {
+const server = createServer();
 server.bindAsync(
   '127.0.0.1:50051',
   grpc.ServerCredentials.createInsecure(),
@@ -44,3 +50,6 @@ server.bindAsync(
     console.log(`Telemetry gRPC Service running on port ${port}`);
   }
 );
+}
+
+module.exports = { getDrones, createServer };
