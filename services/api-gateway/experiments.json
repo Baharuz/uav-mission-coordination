@@ -1,0 +1,32 @@
+{
+  "title": "PostgreSQL sorgu performansı",
+  "source": "database/performance-results.md",
+  "method": "PostgreSQL 18, 100.000 geçici telemetri ve 20.000 uyarı satırı; tek çalıştırma, işlem sonunda ROLLBACK",
+  "caveat": "Sıralı tarama karşılaştırma için zorlandı. Süreler donanım ve önbelleğe göre değişir.",
+  "results": [
+    {
+      "id": "telemetry-index",
+      "label": "Son 20 telemetri kaydı · indeks",
+      "ms": 0.233,
+      "buffersHit": 9,
+      "buffersRead": 10,
+      "plan": "Index Scan"
+    },
+    {
+      "id": "telemetry-seq",
+      "label": "Son 20 telemetri kaydı · sıralı tarama",
+      "ms": 46.934,
+      "buffersHit": 7,
+      "buffersRead": 827,
+      "plan": "Seq Scan + top-N sort"
+    },
+    {
+      "id": "alerts-index",
+      "label": "Son 20 açık uyarı · indeks",
+      "ms": 0.112,
+      "buffersHit": 5,
+      "buffersRead": 4,
+      "plan": "Index Scan"
+    }
+  ]
+}
