@@ -1,0 +1,160 @@
+{
+  "info": {
+    "name": "UAV Mission Coordination SOA",
+    "description": "Use operator/admin API key for mission creation; viewer key for read requests. Start PostgreSQL, gateway and telemetry service first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "creatorId",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Fleet",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/fleet"
+      }
+    },
+    {
+      "name": "Missions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/missions"
+      }
+    },
+    {
+      "name": "Create mission (REST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/missions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Demo Mission\",\n  \"createdBy\": {{creatorId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Telemetry through gRPC gateway",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/drones"
+      }
+    },
+    {
+      "name": "SOAP WSDL",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/soap/mission?wsdl"
+      }
+    },
+    {
+      "name": "Create mission (SOAP XML)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "urn:uav:mission/CreateMission"
+          }
+        ],
+        "url": "{{baseUrl}}/soap/mission",
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body><CreateMissionRequest xmlns=\"urn:uav:mission\"><name>Postman SOAP Mission</name><createdBy>{{creatorId}}</createdBy></CreateMissionRequest></soap:Body>\n</soap:Envelope>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Weather success",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/weather?latitude=39.93&longitude=32.86"
+      }
+    },
+    {
+      "name": "Weather invalid coordinates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/weather?latitude=91&longitude=32.86"
+      }
+    }
+  ]
+}
