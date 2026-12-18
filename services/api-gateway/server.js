@@ -8,6 +8,7 @@ const { timingSafeEqual } = require("crypto");
 const { Pool } = require("pg");
 const fs = require("fs");
 const { createMission, validId } = require("./mission-service");
+const { getWeather } = require("./weather");
 
 require("dotenv").config();
 
@@ -141,22 +142,10 @@ app.post("/soap/mission", express.text({ type: ["text/xml", "application/soap+xm
 });
 
 app.get("/api/weather", requireRole("viewer", "operator", "admin"), async (req, res) => {
-  const latitude = Number(req.query.latitude ?? 39.93);
-  const longitude = Number(req.query.longitude ?? 32.86);
-  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-    return res.status(400).json({ error: "Valid latitude and longitude are required" });
-  }
-  const url = new URL("https://api.open-meteo.com/v1/forecast");
-  url.searchParams.set("latitude", String(latitude));
-  url.searchParams.set("longitude", String(longitude));
-  url.searchParams.set("current", "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code");
-  url.searchParams.set("timezone", "auto");
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
-    const data = await response.json();
-    res.json({ source: "Open-Meteo", latitude: data.latitude, longitude: data.longitude, current: data.current, current_units: data.current_units });
+    res.json(await getWeather(req.query));
   } catch (error) {
+    if (error instanceof RangeError) return res.status(400).json({ error: "Valid latitude and longitude are required" });
     console.error("Weather request failed:", error);
     res.status(503).json({ error: "Weather service unavailable" });
   }
