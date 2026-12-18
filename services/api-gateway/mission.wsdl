@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:uav:mission" targetNamespace="urn:uav:mission" name="MissionService">
+  <types><xsd:schema targetNamespace="urn:uav:mission" elementFormDefault="qualified">
+    <xsd:element name="CreateMissionRequest"><xsd:complexType><xsd:sequence><xsd:element name="name" type="xsd:string"/><xsd:element name="createdBy" type="xsd:long"/></xsd:sequence></xsd:complexType></xsd:element>
+    <xsd:element name="CreateMissionResponse"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:long"/><xsd:element name="name" type="xsd:string"/><xsd:element name="status" type="xsd:string"/></xsd:sequence></xsd:complexType></xsd:element>
+  </xsd:schema></types>
+  <message name="CreateMissionInput"><part name="parameters" element="tns:CreateMissionRequest"/></message>
+  <message name="CreateMissionOutput"><part name="parameters" element="tns:CreateMissionResponse"/></message>
+  <portType name="MissionPortType"><operation name="CreateMission"><input message="tns:CreateMissionInput"/><output message="tns:CreateMissionOutput"/></operation></portType>
+  <binding name="MissionBinding" type="tns:MissionPortType"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/><operation name="CreateMission"><soap:operation soapAction="urn:uav:mission/CreateMission"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation></binding>
+  <service name="MissionService"><port name="MissionPort" binding="tns:MissionBinding"><soap:address location="http://localhost:3000/soap/mission"/></port></service>
+</definitions>
