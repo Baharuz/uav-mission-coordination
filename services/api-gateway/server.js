@@ -9,6 +9,7 @@ const { Pool } = require("pg");
 const fs = require("fs");
 const { createMission, validId } = require("./mission-service");
 const { getWeather } = require("./weather");
+const experiments = require("./experiments.json");
 
 require("dotenv").config();
 
@@ -178,6 +179,8 @@ app.post("/api/missions/:id/complete", requireRole("operator", "admin"), async (
     res.status(409).json({ error: "Mission completion failed" });
   }
 });
+
+app.get("/api/experiments", requireRole("viewer", "operator", "admin"), (req, res) => res.json(experiments));
 
 // Get UAV data through gRPC
 app.get("/api/drones", requireRole("viewer", "operator", "admin"), (req, res) => {
