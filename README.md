@@ -23,7 +23,7 @@ and performance demonstration.
 
 ```sh
 cd services/api-gateway
-npm ci
+npm install
 ```
 
 Copy `.env.example` to `.env`, set the actual `DATABASE_URL`, then run `npm start`.
