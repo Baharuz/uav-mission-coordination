@@ -11,3 +11,7 @@
   handoff model. It simulates waypoint accounting and has no PX4 connection.
 - See the [optional SITL grid guide](../docs/px4-sitl-sweep.md) for the
   actual three-instance flight demonstration.
+
+## Rescue Swarm worlds (task 2.3)
+
+See [world setup and validation](worlds/README.md) for the open and obstacle maps.
