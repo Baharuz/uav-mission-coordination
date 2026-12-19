@@ -12,6 +12,8 @@ run_dir=$(mktemp -d "$HOME/rescue-vio-flight-XXXXXX")
 printf 'VIO uçuş kayıtları: %s\n' "$run_dir"
 export PATH="/usr/bin:$PATH"
 unset GZ_CONFIG_PATH
+# ROS vendor libraries shadow the system gz-transport build (see start-sensors.sh).
+gz_clean() { env -u LD_LIBRARY_PATH -u PYTHONPATH /usr/bin/gz "$@"; }
 pids=()
 cleanup() {
   if (( ${#pids[@]} > 1 )); then kill -INT "${pids[1]}" 2>/dev/null || true; fi
@@ -26,8 +28,8 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-timeout 5 gz topic -e -n 1 -t /world/default/model/x500_mono_cam_9/link/camera_link/sensor/camera/camera_info > "$run_dir/camera-info.txt"
-gz topic -e --json-output -t /world/default/pose/info > "$run_dir/gazebo-poses.jsonl" &
+timeout 5 env -u LD_LIBRARY_PATH -u PYTHONPATH /usr/bin/gz topic -e -n 1 -t /world/default/model/x500_mono_cam_9/link/camera_link/sensor/camera/camera_info > "$run_dir/camera-info.txt"
+gz_clean topic -e --json-output -t /world/default/pose/info > "$run_dir/gazebo-poses.jsonl" &
 pids+=("$!")
 ros2 bag record -o "$run_dir/odometry" --topics /poseimu /odomimu /vio/imu /clock > "$run_dir/rosbag.log" 2>&1 &
 pids+=("$!")
