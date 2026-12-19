@@ -17,6 +17,10 @@ round. Every claim below has a file or a console record next to it.
 | 4.2 | Successor selection | Battery margin, position quality and return cost decide the new owner |
 | 4.3 | Versioned authority | Version per handoff, 90 s lease, stale version returns 409 |
 
+A Turkish, plain-language walkthrough of these ten tasks is in
+[the task report PDF](../reports/Rescue_Swarm_10_Gorev_Raporu_2026-12-19.pdf),
+regenerated with `docs/reports/make-report-pdf.py` (needs `reportlab`).
+
 Full numbers, including the geometry and every check, are in
 [`mission-tasks-2026-12-19.json`](mission-tasks-2026-12-19.json) and
 [`decision-service-2026-12-19.json`](decision-service-2026-12-19.json).
