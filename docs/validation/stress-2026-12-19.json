@@ -1,0 +1,66 @@
+{
+  "passed": 11,
+  "total": 11,
+  "checks": [
+    {
+      "check": "yar\u0131\u015f: yaln\u0131z bir devir kabul edildi",
+      "passed": true,
+      "detail": "1 kabul"
+    },
+    {
+      "check": "yar\u0131\u015f: kalanlar \u00e7ak\u0131\u015fma ald\u0131",
+      "passed": true,
+      "detail": "24 \u00e7ak\u0131\u015fma"
+    },
+    {
+      "check": "yar\u0131\u015f: tek sahip",
+      "passed": true,
+      "detail": "s\u00fcr\u00fcm 1"
+    },
+    {
+      "check": "gecikme: p95 200 ms alt\u0131nda",
+      "passed": true,
+      "detail": "p50 0.6 ms, p95 0.7 ms"
+    },
+    {
+      "check": "bozuk g\u00f6vde 400",
+      "passed": true,
+      "detail": "400"
+    },
+    {
+      "check": "eksik alan 400",
+      "passed": true,
+      "detail": "400"
+    },
+    {
+      "check": "negatif batarya 400",
+      "passed": true,
+      "detail": "400"
+    },
+    {
+      "check": "negatif belirsizlik 400",
+      "passed": true,
+      "detail": "400"
+    },
+    {
+      "check": "a\u015f\u0131r\u0131 b\u00fcy\u00fck g\u00f6vde 413",
+      "passed": true,
+      "detail": "413"
+    },
+    {
+      "check": "200 h\u00fccreli g\u00f6rev kabul edildi",
+      "passed": true,
+      "detail": "200, 1.2 ms"
+    },
+    {
+      "check": "bo\u015f kalan i\u015f tamam d\u00f6ner",
+      "passed": true,
+      "detail": "complete"
+    }
+  ],
+  "latency": {
+    "p50_ms": 0.63,
+    "p95_ms": 0.73,
+    "samples": 30
+  }
+}

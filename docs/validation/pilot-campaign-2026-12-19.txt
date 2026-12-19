@@ -1,0 +1,18 @@
+Rescue Swarm pilot campaign, 19 December 2026
+
+Four repeated pilot runs from the same reset state, same seed (42).
+
+run                   start N/E/D (m)              duration s   path m  VIO ATE m
+rescue-vio-flight-jVK8Ct-0.0025 / +0.0122 / -1.3889       30.12    16.18      0.198
+rescue-vio-flight-HpNUUe+0.0044 / +0.0246 / -1.3884       30.09    16.17      0.101
+rescue-vio-flight-HX5pzf+0.0033 / +0.0253 / -1.4003       30.18    16.28      0.043
+rescue-vio-flight-9m2ZGu+0.0046 / +0.0236 / -1.3888       30.19    16.33      0.028
+
+start spread 0.0183 m (limit 0.05)
+duration spread 0.10 s (limit 2.0)
+path spread 0.16 m (limit 0.5)
+PASS  aynı başlangıç  (0.0183 m)
+PASS  benzer süre  (0.10 s)
+PASS  benzer yol  (0.16 m)
+
+PX4 parameters: 1187 captured in each of the four runs, 0 differences.

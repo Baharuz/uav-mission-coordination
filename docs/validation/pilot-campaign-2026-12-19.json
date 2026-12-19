@@ -1,0 +1,126 @@
+{
+  "campaignDir": "/home/haktan/rescue-vio-campaign-aoWCg3",
+  "runs": [
+    {
+      "dir": "rescue-vio-flight-jVK8Ct",
+      "samples": 418,
+      "start": [
+        -0.0025,
+        0.0122,
+        -1.3889
+      ],
+      "end": [
+        0.0072,
+        0.0343,
+        -1.9551
+      ],
+      "durationS": 30.12,
+      "pathM": 16.18,
+      "maxAltitudeM": 2.03,
+      "vioSamples": 306,
+      "vioAteRmseM": 0.198
+    },
+    {
+      "dir": "rescue-vio-flight-HpNUUe",
+      "samples": 418,
+      "start": [
+        0.0044,
+        0.0246,
+        -1.3884
+      ],
+      "end": [
+        0.0069,
+        0.0323,
+        -2.0041
+      ],
+      "durationS": 30.09,
+      "pathM": 16.17,
+      "maxAltitudeM": 2.08,
+      "vioSamples": 357,
+      "vioAteRmseM": 0.101
+    },
+    {
+      "dir": "rescue-vio-flight-HX5pzf",
+      "samples": 420,
+      "start": [
+        0.0033,
+        0.0253,
+        -1.4003
+      ],
+      "end": [
+        0.0049,
+        0.0192,
+        -2.028
+      ],
+      "durationS": 30.18,
+      "pathM": 16.28,
+      "maxAltitudeM": 2.11,
+      "vioSamples": 432,
+      "vioAteRmseM": 0.043
+    },
+    {
+      "dir": "rescue-vio-flight-9m2ZGu",
+      "samples": 419,
+      "start": [
+        0.0046,
+        0.0236,
+        -1.3888
+      ],
+      "end": [
+        0.0022,
+        0.0231,
+        -2.0297
+      ],
+      "durationS": 30.19,
+      "pathM": 16.33,
+      "maxAltitudeM": 2.11,
+      "vioSamples": 367,
+      "vioAteRmseM": 0.028
+    }
+  ],
+  "spread": {
+    "startM": 0.0183,
+    "durationS": 0.1,
+    "pathM": 0.16
+  },
+  "thresholds": {
+    "startM": 0.05,
+    "durationS": 2.0,
+    "pathM": 0.5
+  },
+  "checks": [
+    {
+      "check": "aynı başlangıç",
+      "passed": true,
+      "detail": "0.0183 m"
+    },
+    {
+      "check": "benzer süre",
+      "passed": true,
+      "detail": "0.10 s"
+    },
+    {
+      "check": "benzer yol",
+      "passed": true,
+      "detail": "0.16 m"
+    }
+  ],
+  "parameters": {
+    "file": "pilot-params-2026-12-19.json",
+    "paramCount": 1187,
+    "runsCompared": 4,
+    "differencesAcrossRuns": 0
+  },
+  "attempts": {
+    "accepted": 4,
+    "retriedAfterPilotFailure": 1,
+    "note": "An earlier four-run campaign also produced a run whose VIO solution diverged (407 m) and one run where the estimator had stopped; both attempts were rejected and are kept in their campaign directories."
+  },
+  "environment": {
+    "gazebo": "8.16.0",
+    "px4": "1.18.0~beta1-noble",
+    "ros": "jazzy",
+    "partition": "rescue-vio-pilot",
+    "seed": 42
+  }
+}

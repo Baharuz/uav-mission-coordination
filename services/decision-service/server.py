@@ -20,6 +20,7 @@ from decision import (
 
 API_KEY = os.getenv("DECISION_API_KEY", "local-dev-key")
 PORT = int(os.getenv("DECISION_PORT", "3011"))
+MAX_BODY_BYTES = 1_000_000
 VERSIONS: dict[str, int] = {}
 
 
@@ -55,6 +56,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         length = int(self.headers.get("Content-Length") or 0)
+        if length > MAX_BODY_BYTES:
+            self.respond(413, {"error": f"body larger than {MAX_BODY_BYTES} bytes"})
+            return
         try:
             request = json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
@@ -106,6 +110,11 @@ def parse_request(request):
         )
         for item in request["vehicles"]
     ]
+    for item in vehicles:
+        if not 0.0 <= item.battery_percent <= 100.0:
+            raise ValueError(f"battery outside 0..100 for {item.name}")
+        if item.uncertainty_m < 0.0 or item.distance_to_next_cell_m < 0.0 or item.distance_home_m < 0.0:
+            raise ValueError(f"negative distance or uncertainty for {item.name}")
     current_version = int(request.get("currentVersion", 0))
     if current_version < 0:
         raise ValueError("currentVersion cannot be negative")

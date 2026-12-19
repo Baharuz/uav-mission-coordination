@@ -1,0 +1,71 @@
+{
+  "passed": 13,
+  "total": 13,
+  "records": [
+    {
+      "case": "tek aday: devir kabul edildi",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "case": "tek aday: devralan UAV-002",
+      "passed": true,
+      "detail": "UAV-002"
+    },
+    {
+      "case": "tek aday: s\u00fcr\u00fcm 1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "\u00e7ift sahip yok: eski s\u00fcr\u00fcm reddedildi",
+      "passed": true,
+      "detail": "409"
+    },
+    {
+      "case": "e\u015fit aday: devir yap\u0131ld\u0131",
+      "passed": true,
+      "detail": "200 UAV-003"
+    },
+    {
+      "case": "e\u015fit aday: yak\u0131n olan se\u00e7ildi",
+      "passed": true,
+      "detail": "UAV-003"
+    },
+    {
+      "case": "e\u015fit aday: s\u00fcr\u00fcm \u00e7ak\u0131\u015fmas\u0131",
+      "passed": true,
+      "detail": "409"
+    },
+    {
+      "case": "yok aday: zaman a\u015f\u0131m\u0131",
+      "passed": true,
+      "detail": "timeout"
+    },
+    {
+      "case": "yok aday: sahip atanmad\u0131",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "yok aday: kalan i\u015f bildirildi",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "yok aday: s\u00fcr\u00fcm artmad\u0131",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "kira kayd\u0131: s\u00fcre 90 s",
+      "passed": true,
+      "detail": "90 s"
+    },
+    {
+      "case": "kira bitince devir yeniden yap\u0131labilir",
+      "passed": true,
+      "detail": "200"
+    }
+  ]
+}

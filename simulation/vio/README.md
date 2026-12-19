@@ -28,6 +28,24 @@ simulation/vio/run-pilot.sh
 python3 simulation/vio/analyze-flight.py ~/rescue-vio-flight-XXXXXX
 ```
 
+## Repeatable campaign (tasks 5.1, 5.2, 5.4)
+
+`pilot-campaign.sh` repeats the flight from a known state: it stops leftover
+processes, clears the Gazebo state, starts the same world with seed 42, records
+the full PX4 parameter list, flies, and compares the runs afterwards.
+
+```bash
+RUNS=4 simulation/vio/pilot-campaign.sh      # ~2.5 min per run
+simulation/vio/reset-sitl.sh --check         # leftovers before a run
+simulation/vio/sitl-params.py --port 14549 --out params.json
+simulation/vio/compare-runs.py ~/rescue-vio-flight-A ~/rescue-vio-flight-B
+```
+
+A run counts only when the pilot landed and the estimator was alive. The VIO
+comparison is made after the campaign, on complete recordings: the pose recorder
+is still flushing when the pilot returns, and judging a run mid-flight gave
+optimistic numbers in an earlier attempt.
+
 `check-sensors.sh` prints the ROS topics, the Gazebo topics and one raw IMU
 message when a stream is missing.
 
