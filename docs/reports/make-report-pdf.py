@@ -25,7 +25,7 @@ pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(FONT_DIR / "DejaVuSans-Bold.tt
 pdfmetrics.registerFont(TTFont("DejaVuMono", str(FONT_DIR / "DejaVuSansMono.ttf")))
 pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold", italic="DejaVu", boldItalic="DejaVu-Bold")
 
-OUT = Path.home() / "Downloads" / "Rescue_Swarm_10_Gorev_Raporu_2026-12-19.pdf"
+OUT = Path.home() / "Downloads" / "Rescue_Swarm_15_Gorev_Raporu_2026-12-19.pdf"
 
 styles = getSampleStyleSheet()
 H1 = ParagraphStyle("H1", parent=styles["Heading1"], fontName="DejaVu-Bold", fontSize=17, leading=22,
@@ -46,7 +46,7 @@ def page_number(canvas, doc):
     canvas.saveState()
     canvas.setFont("DejaVu", 7.6)
     canvas.setFillColor(colors.HexColor("#7a848d"))
-    canvas.drawString(20 * mm, 12 * mm, "Rescue Swarm · 10 görev raporu · 19 Aralık 2026")
+    canvas.drawString(20 * mm, 12 * mm, "Rescue Swarm · 15 görev raporu · 19 Aralık 2026")
     canvas.drawRightString(A4[0] - 20 * mm, 12 * mm, f"sayfa {doc.page}")
     canvas.restoreState()
 
@@ -99,7 +99,7 @@ def build():
 
     # --- cover -------------------------------------------------------------
     story.append(Spacer(1, 26 * mm))
-    story.append(Paragraph("Rescue Swarm<br/>10 Görev Raporu", TITLE))
+    story.append(Paragraph("Rescue Swarm<br/>15 Görev Raporu", TITLE))
     story.append(Paragraph(
         "Neyi yaptık, neden yaptık, sonucu ne oldu — sade bir dille anlatım.",
         SUB))
@@ -108,9 +108,9 @@ def build():
         ("Tarih", "19 Aralık 2026"),
         ("Depo", "github.com/Baharuz/uav-mission-coordination"),
         ("Dal", "feat/rescue-swarm-tasks"),
-        ("Son commit", "4f3522a — Record ten Rescue Swarm tasks with acceptance evidence"),
+        ("Son commit", "057e410 — Add two-of-three handoff matrix and stress checks"),
         ("Makine", "Ubuntu 24.04.5, Gazebo 8.16.0, PX4 SITL 1.18.0~beta1, ROS 2 Jazzy"),
-        ("Kapsam", "PDF'teki görev listesinden 10 görev tamamlandı, 7 görev açık"),
+        ("Kapsam", "15 görev tamamlandı; açık kalan yalnız 6.1 ve ona bağlı 6.3"),
     ], widths=(32 * mm, 132 * mm)))
     story.append(Spacer(1, 8 * mm))
     story.append(Paragraph(
@@ -120,10 +120,12 @@ def build():
         "Sonuçların hepsi ya bir dosyada ya da çalıştırılabilir bir kontrol betiğinde duruyor; "
         "kimse “güzel oldu” demek zorunda kalmıyor, açıp bakabiliyor.", BODY))
     story.append(Paragraph(
-        "Kısa özet: on görevin onunda da ortada çalışan bir şey var. Üçü uçuş/simülasyon "
-        "tarafında (haritalar, zorluk setleri, VIO pilotu), yedisi görev yönetimi tarafında "
-        "(karar servisi, enerji, belirsizlik, ortak dönüş, yarım iş, devralan seçimi, sürümlü yetki). "
-        "Kalan yedi görev raporun sonunda listeli; hiçbiri “bitti” diye yazılmadı.", BODY))
+        "Kısa özet: on beş görevin hepsinde ortada çalışan bir şey var. Üçü uçuş/simülasyon "
+        "tarafında (haritalar, zorluk setleri, VIO pilotu), ikisi tekrarlanabilirlik tarafında "
+        "(aynı başlangıç, tarihli parametre dosyası), biri dayanıklılık (stres) ve dokuzu görev "
+        "yönetimi tarafında (karar servisi, enerji, belirsizlik, ortak dönüş, yarım iş, devralan "
+        "seçimi, sürümlü yetki, iki araçlı senaryolar). Kalan iki görev raporun sonunda: 6.1 "
+        "(120–240 koşu) ve ona bağlı 6.3. İkisi de “bitti” diye yazılmadı.", BODY))
 
     # --- glossary ----------------------------------------------------------
     story.append(Paragraph("Baştan: şu kelimeler ne demek?", H1))
@@ -174,6 +176,11 @@ def build():
         ("4.1", "Yarım işi çıkarma", "Ziyaret edilmeyen hücreler devrediliyor"),
         ("4.2", "Devralan seçimi", "Batarya + konum + eve dönüş maliyeti"),
         ("4.3", "Sürümlü yetki", "Her devirde sürüm +1, 90 s kira, eski sürüm 409"),
+        ("4.5", "2/3 araç senaryoları", "Tek/eşit/yok aday ve timeout: 13/13"),
+        ("5.1", "Aynı başlangıç, dört koşu", "Sapma 18 mm, 0,10 s, 0,16 m"),
+        ("5.2", "Aynı tohumla sıfırlama", "Temiz süreç + aynı tohum; 1187 parametre birebir"),
+        ("5.4", "Tarihli parametre dosyası", "Her koşuda 1187 parametre kaydı"),
+        ("6.2", "Stres testleri", "25 yarışta tek sahip, p95 0,7 ms, 11/11"),
     ]:
         body.append([no, name, result])
     story.append(grid(["No", "Görev", "Sonuç"], body, (16 * mm, 68 * mm, 90 * mm),
@@ -359,20 +366,95 @@ def build():
         "services/decision-service/server.py (409 yolu), docs/validation/"
         "decision-service-2026-12-19.txt"))
 
+    story.append(task(
+        "4.5", "2/3 araç testi: tek aday, eşit aday, aday yok",
+        "Üç araçtan biri düştüğünde kalan ikisinin davranışı sınanmalı. Rehberin kabulü "
+        "tek bir mutlu senaryo değil: tek aday, eşit aday, aday yok ve zaman aşımı "
+        "kayıtları isteniyor.",
+        ["Dört durumu tek tek kurguladım ve servise gerçek HTTP istekleriyle sordum: "
+         "üç araçtan ikisi elenmiş (tek aday), iki adayın marjı birebir eşit (eşit aday), "
+         "üçü de uygun değil (aday yok), yetki süresi dolmuş araç tekrar deniyor (timeout).",
+         "Eşit marjda kararın <b>her seferinde aynı</b> çıkması şart; yoksa iki farklı "
+         "koşuda iki farklı araç seçilir. Hücreye yakın olan kazanıyor, iki denemede de "
+         "aynı sonuç çıktı.",
+         "En kritik kontrol: devirden sonra eski sahip eski sürüm numarasıyla tekrar "
+         "gelirse 409 alıyor. Yani aynı göreve iki sahip olmuyor.",
+         "Aday yoksa servis sahip uydurmuyor: cevap timeout, sahip alanı boş, sürüm artmıyor."],
+        "13/13 senaryo kontrolü geçti: tek aday UAV-002'ye geçti, eşit adayda yakın olan "
+        "seçildi, aday yokken sürüm 0 kaldı, 90 saniyelik kira kaydı doğrulandı, kira "
+        "sonrası yeni devir sürüm 2 oldu.",
+        "services/decision-service/verify-2of3.py, docs/validation/verify-2of3-2026-12-19.json"))
+
+    story.append(task(
+        "5.1", "Aynı başlangıçtan dört koşu",
+        "Dört koşu istendi ve hepsinin <b>aynı başlangıçtan</b> çıkması gerekiyor. "
+        "Aksi hâlde koşular arasındaki farkın uçaktan mı, başlangıçtan mı geldiği bilinmez.",
+        ["Bir kampanya betiği yazdım: sıfırla → dünyayı aynı tohumla aç → parametreleri "
+         "kaydet → uç → kayıtları topla. Bu döngü dört kez çalıştı.",
+         "Her koşuda ilk konum, uçuş süresi ve toplam yol ölçüldü. Sonuç: başlangıçlar "
+         "arasında <b>18 mm</b>, süreler arasında 0,10 saniye, yollar arasında 16 cm fark var. "
+         "Yani dört koşu gerçekten aynı yerden başlamış.",
+         "OpenVINS hatası ise 0,028 ile 0,198 m arasında değişiyor. Fark uçuştan değil, "
+         "kestiricinin <b>ilk saniyelerdeki oturma sürecinden</b> geliyor: en iyi koşuda "
+         "medyan hata 7 mm, en kötü koşuda başlangıçta tek bir 0,75 m sapma var."],
+        "4 koşu kabul edildi. Başlangıç farkı 0,0183 m (sınır 0,05), süre farkı 0,10 s "
+        "(sınır 2,0), yol farkı 0,16 m (sınır 0,5). VIO hatası 0,198 / 0,101 / 0,043 / 0,028 m.",
+        "simulation/vio/pilot-campaign.sh, compare-runs.py, "
+        "docs/validation/pilot-campaign-2026-12-19.txt"))
+
+    story.append(task(
+        "5.2", "Aynı tohumla sıfırlama",
+        "Her koşudan önce ortamın aynı duruma dönmesi: artık süreç kalmamalı, hava "
+        "durumu/rastgelelik aynı tohumla üretilmeli.",
+        ["Sıfırlama betiği yazdım: kalan PX4, Gazebo, köprü ve OpenVINS süreçlerini "
+         "kapatıyor, Gazebo'nun kayıt/bölme durumunu siliyor ve durumu ekrana yazıyor.",
+         "Dünya her koşuda <b>aynı tohumla</b> (42) açılıyor; sensör gürültüsü ve fizik "
+         "adımları buna bağlı.",
+         "Aynı tohumun işe yaradığını iki türlü kontrol ettim: (1) dört koşunun başlangıç "
+         "konumu 18 mm içinde, (2) dört koşunun PX4 parametre listesi <b>birebir aynı</b> — "
+         "1187 parametre, sıfır fark."],
+        "Sıfırlama + sabit tohum çalışıyor: 4 koşu, 0 parametre farkı, 18 mm başlangıç farkı. "
+        "Betik ayrıca `--check` ile süreç kalmış mı diye bakabiliyor.",
+        "simulation/vio/reset-sitl.sh, docs/validation/pilot-campaign-2026-12-19.json"))
+
+    story.append(task(
+        "5.4", "Tarihli parametre dosyası",
+        "Uçuşun hangi ayarlarla yapıldığı sonradan kanıtlanabilmeli: tarihli bir parametre "
+        "dosyası gerekiyor.",
+        ["PX4'ün <b>tüm</b> parametre listesini MAVLink üzerinden okuyan bir betik yazdım. "
+         "Tek tek isim istemiyor; “listeyi ver” diyor ve gelenleri topluyor.",
+         "Dosyaya sadece değerleri değil, kayıt zamanını (UTC ve yerel), bağlantı portunu, "
+         "araç numarasını ve beklenen/okunan parametre sayısını da yazıyor. Böylece dosya "
+         "kendi kendini açıklıyor.",
+         "Kampanyada her koşudan önce çalıştı. Önemli ayrıntı: MAVLink portuna aynı anda iki "
+         "okuyucu bağlanamıyor, o yüzden döküm pilot başlamadan alınıyor."],
+        "Her koşuda 1187 parametre okundu (PX4 1186 bildiriyor; fazlası zararsız). Dört "
+        "dosya arasında <b>sıfır fark</b>. Dosya: pilot-params-2026-12-19.json.",
+        "simulation/vio/sitl-params.py, docs/validation/pilot-params-2026-12-19.json"))
+
+    story.append(task(
+        "6.2", "Stres testleri: servisi kötü kullanmak",
+        "Servis yalnız nazik kullanıcıyla değil, hatalı ve yoğun kullanımla da doğru "
+        "davranmalı.",
+        ["Yarış testi: 25 istek aynı anda aynı görev için geliyor. Beklenen: <b>tek</b> devir "
+         "kabul, 24 çakışma. Sonuç tam olarak bu; sürüm 1'de kaldı, ikinci sahip çıkmadı.",
+         "Bozuk gövde, eksik alan, negatif batarya, negatif belirsizlik: hepsi 400 ile "
+         "reddedildi. 1 MB'tan büyük gövde 413 aldı.",
+         "200 hücreli uzun görev 1,2 milisaniyede cevaplandı; boş kalan iş “complete” döndü.",
+         "Gecikme: normal istekte p50 0,6 ms, p95 0,7 ms. Servis bu makinede rahat."],
+        "11/11 stres kontrolü geçti. Testler iki gerçek eksik yakaladı: gövde boyutu sınırı "
+        "yoktu ve batarya/belirsizlik aralığı denetlenmiyordu; ikisi de eklendi.",
+        "services/decision-service/stress.py, docs/validation/stress-2026-12-19.json"))
+
     # --- what is left ------------------------------------------------------
     story.append(Paragraph("Bitmeyenler: açıkça yazıyorum", H1))
     story.append(Paragraph(
-        "On görev bitti, yedi görev açık. Bunları “tamam” diye yazmadım:", BODY))
+        "On beş görev bitti, iki görev açık. Bunları “tamam” diye yazmadım:", BODY))
     left = []
     for no, name, why in [
-        ("4.5", "2/3 araç testi", "Karar servisi iki araçlı durumu test ediyor ama ölçülmüş "
-                                  "üç araçlı devir uçuşu yapılmadı"),
-        ("5.1", "Y1–Y4 deneyleri", "Dört deney düzeni tanımlanmadı; rehberde yalnız kısaltma var"),
-        ("5.2", "Aynı tohumla sıfırlama", "Tohum sabitleme 3.4'te var; tüm SITL koşusu için sıfırlama yok"),
-        ("5.4", "Pilot parametreleri", "Tarihli parametre dosyası üretilmedi"),
-        ("6.1", "120–240 ana koşu", "Koşu kampanyası yapılmadı"),
-        ("6.2", "Stres testleri", "Yalnız birim düzeyinde hata senaryoları var"),
-        ("6.3", "Ölçütler", "Ölçüt tablosu ve raporu yok"),
+        ("6.1", "120–240 ana koşu", "Koşu kampanyası yapılmadı; dört koşuluk tekrarlanabilirlik "
+                                    "kampanyası var ama ana deney seti değil"),
+        ("6.3", "Ölçütler", "Ölçüt tablosu 6.1'in koşularına dayanıyor, o yüzden açık"),
     ]:
         left.append([no, name, why])
     story.append(grid(["No", "Görev", "Neden açık"], left, (16 * mm, 45 * mm, 113 * mm),
@@ -389,9 +471,17 @@ def build():
         "<b>2.4'ün zorlukları varsayım.</b> Doluluk yüzdeleri geometrik; gerçek zorluk uçuşla ölçülmeli.",
         "<b>Karar servisi sürümleri bellekte.</b> Süreç yeniden başlarsa sayaç sıfırlanır; "
         "kalıcı kayıt PostgreSQL tarafında.",
+        "<b>VIO hatası koşudan koşuya değişiyor.</b> Dört koşuda 0,028–0,198 m aralığında; "
+        "fark uçuştan değil, kestiricinin ilk saniyelerinden geliyor. Bu yüzden tek bir "
+        "“0,039 m” cümlesi kurmak yanıltıcı olurdu.",
+        "<b>Başarısız denemeler silinmedi.</b> İlk kampanyada bir koşuda VIO ıraksadı (407 m), "
+        "bir koşuda kestirici uçmadan önce durmuştu; ikisi de reddedilip tekrarlandı ve "
+        "kayıtları duruyor.",
+        "<b>Kampanya tek araç, engelsiz dünya.</b> 2.4'teki kolay/orta/zor haritalarda "
+        "tekrarlanmadı; orası hâlâ varsayım.",
         "<b>Görev numaraları rehberden.</b> Rehber başlıkları kısa; 3.1 “dört Python servisi”, "
-        "3.4 “rota belirsizlik yöntemi” gibi ifadeleri yukarıdaki gibi yorumladım. Yorum "
-        "farklıysa kod ve sayılar aynı kalır, sadece başlık eşlemesi değişir.",
+        "3.4 “rota belirsizlik yöntemi”, 5.1 “Y1-Y4” gibi ifadeleri yukarıdaki gibi yorumladım. "
+        "Yorum farklıysa kod ve sayılar aynı kalır, sadece başlık eşlemesi değişir.",
     ])
 
     # --- how to verify -----------------------------------------------------
@@ -405,6 +495,14 @@ def build():
         "--csv ../docs/validation/mission-tasks-2026-12-19.csv", CODE))
     story.append(Paragraph("Beklenen çıktı: <b>24/24 kontrol geçti</b> ve <b>16/16 kontrol geçti</b>.", BODY))
     story.append(Paragraph(
+        "Devir senaryoları ve stres testleri ayrı:", BODY))
+    story.append(Paragraph(
+        "cd services/decision-service &amp;&amp; python3 verify-2of3.py   # 13/13<br/>"
+        "cd services/decision-service &amp;&amp; python3 stress.py        # 11/11", CODE))
+    story.append(Paragraph(
+        "Dört uçuşu tekrarlamak için (yaklaşık iki buçuk dakika/koşu):", BODY))
+    story.append(Paragraph("RUNS=4 simulation/vio/pilot-campaign.sh", CODE))
+    story.append(Paragraph(
         "Uçuş tarafı için: haritalar `gz sdf -k` ile, VIO karşılaştırması "
         "`python3 simulation/vio/analyze-flight.py ~/rescue-vio-flight-ATLugL` ile kontrol edilir.", BODY))
 
@@ -417,7 +515,7 @@ def build():
     doc = BaseDocTemplate(
         str(OUT), pagesize=A4,
         leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=18 * mm,
-        title="Rescue Swarm 10 Görev Raporu", author="Haktan Tekinel",
+        title="Rescue Swarm 15 Görev Raporu", author="Haktan Tekinel",
         subject="Ubuntu Rescue Swarm görevleri 2.3–4.3", creator="ReportLab")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="body")
     doc.addPageTemplates([PageTemplate(id="main", frames=[frame], onPage=page_number)])

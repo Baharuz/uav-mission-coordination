@@ -24,8 +24,8 @@ that depends on it (`6.3`) are the only tasks still open.
 | 5.4 | Dated pilot parameter file | [1187 parameters](pilot-params-2026-12-19.json) captured before each flight |
 | 6.2 | Stress and misuse checks | 11 checks: 25 racing callers, broken bodies, 413 for oversized bodies, [record](stress-2026-12-19.json) |
 
-A Turkish, plain-language walkthrough of the first ten tasks is in
-[the task report PDF](../reports/Rescue_Swarm_10_Gorev_Raporu_2026-12-19.pdf),
+A Turkish, plain-language walkthrough of all fifteen tasks is in
+[the task report PDF](../reports/Rescue_Swarm_15_Gorev_Raporu_2026-12-19.pdf),
 regenerated with `docs/reports/make-report-pdf.py` (needs `reportlab`).
 
 ## Repeatable pilot campaign (5.1, 5.2, 5.4)
