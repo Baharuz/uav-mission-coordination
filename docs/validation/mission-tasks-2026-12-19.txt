@@ -1,0 +1,18 @@
+PASS  3.3 UAV-001 batarya payı hedefe yakın  (%20.99 / hedef %21)
+PASS  3.3 UAV-002 batarya payı hedefe yakın  (%21.47 / hedef %20)
+PASS  3.3 UAV-003 batarya payı hedefe yakın  (%18.93 / hedef %19)
+PASS  3.3 toplam pay hedef toplamına yakın  (%61.39 / hedef %60)
+PASS  3.3 hiçbir araç kendi bataryasının yarısını tüketmiyor
+PASS  3.4 UAV-001 %95 yarıçap sınırı içinde  (0.881 m <= 2.0 m)
+PASS  3.4 UAV-001 hücre kaçırma olasılığı %1'in altında  (0.0000)
+PASS  3.4 UAV-002 %95 yarıçap sınırı içinde  (0.917 m <= 2.0 m)
+PASS  3.4 UAV-002 hücre kaçırma olasılığı %1'in altında  (0.0000)
+PASS  3.4 UAV-003 %95 yarıçap sınırı içinde  (0.756 m <= 2.0 m)
+PASS  3.4 UAV-003 hücre kaçırma olasılığı %1'in altında  (0.0000)
+PASS  3.4 aynı tohum aynı sonucu veriyor
+PASS  3.5 ortak dönüş pencere içinde  (yayılım 3.13 s <= 5 s)
+PASS  3.5 üç araç da rezervi koruyor
+PASS  3.5 tek tetik var  (30.65 s)
+PASS  3.5 bekleme negatif değil
+
+16/16 kontrol geçti

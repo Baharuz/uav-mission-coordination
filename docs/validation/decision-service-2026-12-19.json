@@ -1,0 +1,126 @@
+{
+  "checks": [
+    {
+      "check": "partial work keeps unvisited cells",
+      "passed": true,
+      "detail": "['c4', 'c5', 'c6']"
+    },
+    {
+      "check": "claimed but unvisited cell stays owed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "successor chosen by battery margin",
+      "passed": true,
+      "detail": "['UAV-002', 'UAV-003']"
+    },
+    {
+      "check": "low battery and bad position are filtered",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "handoff decision is issued",
+      "passed": true,
+      "detail": "handoff"
+    },
+    {
+      "check": "authority starts at version 1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "lease is bounded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "successor owns the authority",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "next handoff increments the version",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "expired lease is detectable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fresh lease is still valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no candidate ends in timeout",
+      "passed": true,
+      "detail": "no feasible successor"
+    },
+    {
+      "check": "unknown vehicle is rejected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "negative version is rejected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "health needs no key",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "missing key is refused",
+      "passed": true,
+      "detail": "403"
+    },
+    {
+      "check": "first handoff accepted",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "check": "response names the successor",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "response carries version 1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "remaining cells returned",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "stale version is a conflict",
+      "passed": true,
+      "detail": "409 authority version conflict"
+    },
+    {
+      "check": "second handoff moves to version 2",
+      "passed": true,
+      "detail": "200"
+    },
+    {
+      "check": "unknown vehicle is a bad request",
+      "passed": true,
+      "detail": "400"
+    },
+    {
+      "check": "unauthenticated bad request still refused",
+      "passed": true,
+      "detail": "403"
+    }
+  ],
+  "passed": 24,
+  "total": 24
+}

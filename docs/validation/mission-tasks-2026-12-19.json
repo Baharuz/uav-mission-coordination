@@ -1,0 +1,307 @@
+{
+  "passed": 16,
+  "total": 16,
+  "checks": [
+    {
+      "check": "3.3 UAV-001 batarya payı hedefe yakın",
+      "passed": true,
+      "detail": "%20.99 / hedef %21"
+    },
+    {
+      "check": "3.3 UAV-002 batarya payı hedefe yakın",
+      "passed": true,
+      "detail": "%21.47 / hedef %20"
+    },
+    {
+      "check": "3.3 UAV-003 batarya payı hedefe yakın",
+      "passed": true,
+      "detail": "%18.93 / hedef %19"
+    },
+    {
+      "check": "3.3 toplam pay hedef toplamına yakın",
+      "passed": true,
+      "detail": "%61.39 / hedef %60"
+    },
+    {
+      "check": "3.3 hiçbir araç kendi bataryasının yarısını tüketmiyor",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "3.4 UAV-001 %95 yarıçap sınırı içinde",
+      "passed": true,
+      "detail": "0.881 m <= 2.0 m"
+    },
+    {
+      "check": "3.4 UAV-001 hücre kaçırma olasılığı %1'in altında",
+      "passed": true,
+      "detail": "0.0000"
+    },
+    {
+      "check": "3.4 UAV-002 %95 yarıçap sınırı içinde",
+      "passed": true,
+      "detail": "0.917 m <= 2.0 m"
+    },
+    {
+      "check": "3.4 UAV-002 hücre kaçırma olasılığı %1'in altında",
+      "passed": true,
+      "detail": "0.0000"
+    },
+    {
+      "check": "3.4 UAV-003 %95 yarıçap sınırı içinde",
+      "passed": true,
+      "detail": "0.756 m <= 2.0 m"
+    },
+    {
+      "check": "3.4 UAV-003 hücre kaçırma olasılığı %1'in altında",
+      "passed": true,
+      "detail": "0.0000"
+    },
+    {
+      "check": "3.4 aynı tohum aynı sonucu veriyor",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "3.5 ortak dönüş pencere içinde",
+      "passed": true,
+      "detail": "yayılım 3.13 s <= 5 s"
+    },
+    {
+      "check": "3.5 üç araç da rezervi koruyor",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "3.5 tek tetik var",
+      "passed": true,
+      "detail": "30.65 s"
+    },
+    {
+      "check": "3.5 bekleme negatif değil",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "energy": {
+    "model": {
+      "cruiseSpeedMps": 1.2,
+      "enduranceS": 210.0,
+      "holdPerCellS": 8.0,
+      "takeoffS": 6.0,
+      "landingS": 6.0,
+      "reservePercent": 12.0
+    },
+    "tolerancePercent": 2.0,
+    "vehicles": [
+      {
+        "vehicle": "UAV-001",
+        "routeM": 19.29,
+        "flightS": 44.07,
+        "energyPercent": 20.99,
+        "remainingPercent": 79.01,
+        "targetPercent": 21.0,
+        "deviationPercent": -0.01,
+        "withinTolerance": true
+      },
+      {
+        "vehicle": "UAV-002",
+        "routeM": 20.51,
+        "flightS": 45.09,
+        "energyPercent": 21.47,
+        "remainingPercent": 78.53,
+        "targetPercent": 20.0,
+        "deviationPercent": 1.47,
+        "withinTolerance": true
+      },
+      {
+        "vehicle": "UAV-003",
+        "routeM": 14.11,
+        "flightS": 39.76,
+        "energyPercent": 18.93,
+        "remainingPercent": 81.07,
+        "targetPercent": 19.0,
+        "deviationPercent": -0.07,
+        "withinTolerance": true
+      }
+    ]
+  },
+  "uncertainty": {
+    "samples": 2000,
+    "seed": 2026,
+    "headingSigmaDeg": 2.5,
+    "scaleSigma": 0.02,
+    "cellMissM": 1.5,
+    "maxRadiusM": 2.0,
+    "vehicles": [
+      {
+        "vehicle": "UAV-001",
+        "worstRadius95M": 0.881,
+        "worstMissProbability": 0.0,
+        "acceptable": true,
+        "cells": [
+          {
+            "cell": 1,
+            "eastM": 1.5,
+            "northM": 6.5,
+            "sigmaEastM": 0.333,
+            "sigmaNorthM": 0.231,
+            "radius95M": 0.71,
+            "missProbability": 0.0
+          },
+          {
+            "cell": 2,
+            "eastM": 1.5,
+            "northM": 9.5,
+            "sigmaEastM": 0.396,
+            "sigmaNorthM": 0.287,
+            "radius95M": 0.881,
+            "missProbability": 0.0
+          }
+        ]
+      },
+      {
+        "vehicle": "UAV-002",
+        "worstRadius95M": 0.917,
+        "worstMissProbability": 0.0,
+        "acceptable": true,
+        "cells": [
+          {
+            "cell": 1,
+            "eastM": 4.5,
+            "northM": 6.5,
+            "sigmaEastM": 0.34,
+            "sigmaNorthM": 0.267,
+            "radius95M": 0.764,
+            "missProbability": 0.0
+          },
+          {
+            "cell": 2,
+            "eastM": 4.5,
+            "northM": 9.5,
+            "sigmaEastM": 0.404,
+            "sigmaNorthM": 0.316,
+            "radius95M": 0.917,
+            "missProbability": 0.0
+          }
+        ]
+      },
+      {
+        "vehicle": "UAV-003",
+        "worstRadius95M": 0.756,
+        "worstMissProbability": 0.0,
+        "acceptable": true,
+        "cells": [
+          {
+            "cell": 1,
+            "eastM": 1.5,
+            "northM": 12.5,
+            "sigmaEastM": 0.263,
+            "sigmaNorthM": 0.211,
+            "radius95M": 0.585,
+            "missProbability": 0.0
+          },
+          {
+            "cell": 2,
+            "eastM": 4.5,
+            "northM": 12.5,
+            "sigmaEastM": 0.316,
+            "sigmaNorthM": 0.299,
+            "radius95M": 0.756,
+            "missProbability": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "return": {
+    "triggerS": 30.65,
+    "windowS": 5.0,
+    "landingSpreadS": 3.13,
+    "withinWindow": true,
+    "allReservesKept": true,
+    "vehicles": [
+      {
+        "vehicle": "UAV-001",
+        "outboundS": 30.06,
+        "holdS": 0.59,
+        "departureS": 30.65,
+        "landingS": 44.67,
+        "energyPercent": 21.27,
+        "remainingPercent": 78.73,
+        "homeCostPercent": 6.67,
+        "reserveKept": true
+      },
+      {
+        "vehicle": "UAV-002",
+        "outboundS": 30.65,
+        "holdS": 0.0,
+        "departureS": 30.65,
+        "landingS": 45.09,
+        "energyPercent": 21.47,
+        "remainingPercent": 78.53,
+        "homeCostPercent": 6.87,
+        "reserveKept": true
+      },
+      {
+        "vehicle": "UAV-003",
+        "outboundS": 28.45,
+        "holdS": 2.2,
+        "departureS": 30.65,
+        "landingS": 41.96,
+        "energyPercent": 19.98,
+        "remainingPercent": 80.02,
+        "homeCostPercent": 5.38,
+        "reserveKept": true
+      }
+    ]
+  },
+  "geometry": {
+    "launchEnu": {
+      "UAV-001": [
+        0.0,
+        0.0
+      ],
+      "UAV-002": [
+        8.0,
+        0.0
+      ],
+      "UAV-003": [
+        0.0,
+        8.0
+      ]
+    },
+    "cellCentres": {
+      "UAV-001": [
+        [
+          1.5,
+          6.5
+        ],
+        [
+          1.5,
+          9.5
+        ]
+      ],
+      "UAV-002": [
+        [
+          4.5,
+          6.5
+        ],
+        [
+          4.5,
+          9.5
+        ]
+      ],
+      "UAV-003": [
+        [
+          1.5,
+          12.5
+        ],
+        [
+          4.5,
+          12.5
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+127.0.0.1 - - [19/Dec/2026 14:19:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 14:19:45] "POST /decide HTTP/1.1" 403 -
+127.0.0.1 - - [19/Dec/2026 14:19:45] "POST /decide HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 14:19:45] "POST /decide HTTP/1.1" 409 -
+127.0.0.1 - - [19/Dec/2026 14:19:45] "POST /decide HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 14:19:45] "POST /decide HTTP/1.1" 400 -
+127.0.0.1 - - [19/Dec/2026 14:19:45] "POST /decide HTTP/1.1" 403 -
+PASS  partial work keeps unvisited cells  (['c4', 'c5', 'c6'])
+PASS  claimed but unvisited cell stays owed
+PASS  successor chosen by battery margin  (['UAV-002', 'UAV-003'])
+PASS  low battery and bad position are filtered
+PASS  handoff decision is issued  (handoff)
+PASS  authority starts at version 1
+PASS  lease is bounded
+PASS  successor owns the authority
+PASS  next handoff increments the version
+PASS  expired lease is detectable
+PASS  fresh lease is still valid
+PASS  no candidate ends in timeout  (no feasible successor)
+PASS  unknown vehicle is rejected
+PASS  negative version is rejected
+PASS  health needs no key
+PASS  missing key is refused  (403)
+PASS  first handoff accepted  (200)
+PASS  response names the successor
+PASS  response carries version 1
+PASS  remaining cells returned
+PASS  stale version is a conflict  (409 authority version conflict)
+PASS  second handoff moves to version 2  (200)
+PASS  unknown vehicle is a bad request  (400)
+PASS  unauthenticated bad request still refused  (403)
+
+24/24 kontrol geçti
