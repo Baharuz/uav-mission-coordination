@@ -15,3 +15,9 @@
 ## Rescue Swarm worlds (task 2.3)
 
 See [world setup and validation](worlds/README.md) for the open and obstacle maps.
+
+## VIO pilot (task 2.5)
+
+See [VIO pilot](vio/README.md) for the camera, OpenVINS and flight workflow and
+[the validation record](../docs/validation/vio-pilot-2026-12-19.md) for its
+accuracy against the simulator truth.

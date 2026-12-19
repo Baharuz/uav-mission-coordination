@@ -16,6 +16,7 @@ SITL grid migration'ı 010 isteğe bağlıdır.
 | Dal farkları, grid ve görev panosu | [Teslim kontrolü](../delivery-review.md) |
 | Üç PX4 örneğiyle bağlantı kesme ve tekrar bağlanma | [Güncel PX4 filo çıktısı](px4-three-sitl-reconnect-5447991.txt), [önceki koşu](px4-three-sitl.txt) |
 | İsteğe bağlı SITL grid kalkış, ziyaret, dönüş ve yeniden bağlantı | [Grid kabul çıktısı](px4-sitl-sweep.txt) |
+| VIO pilotu, OpenVINS ve Gazebo gerçeği karşılaştırması | [VIO pilot kaydı](vio-pilot-2026-12-19.md), [örnek hatalar](vio-pilot-2026-12-19.csv) |
 
 Ubuntu uygulama koşusu mevcut ayrılmış PostgreSQL 19.0 örneğinde, CI ile
 aynı temel migration listesiyle yürütüldü. 009 eklendikten sonra smoke testleri tekrar çalıştırıldı. Katalog, yedekleme ve performans
@@ -30,3 +31,7 @@ ile [üç araçlı PostgreSQL, API ve ATLAS kabul çıktısı](px4-ned-live.txt)
 
 Ortak NED çerçevesinde üç araçla GNSS'siz tarama için [kurulum
 ve komutlar](../px4-ned-grid.md) ve [uçuş, PostgreSQL, API, ATLAS ve PX4 ULog çıktısı](px4-ned-grid.txt).
+
+Kamera/IMU ile beslenen OpenVINS koşusu ve doğruluk ölçümü için [VIO pilot
+kaydı](vio-pilot-2026-12-19.md); karşılaştırma betiği
+`simulation/vio/analyze-flight.py`.
