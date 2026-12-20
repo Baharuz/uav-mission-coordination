@@ -11,3 +11,7 @@
   handoff model. It simulates waypoint accounting and has no PX4 connection.
 - See the [optional SITL grid guide](../docs/px4-sitl-sweep.md) for the
   actual three-instance flight demonstration.
+
+- The [240-run experiment design](../docs/experiment-design.md) defines
+  map geometry, difficulty inputs, paired seeds and the four configurations.
+  Rebuild its planned-run matrix with `python3 simulation/experiments/generate_matrix.py`.

@@ -1,0 +1,5 @@
+60 unique groups, 240 unique runs, 10 seeds per map/difficulty.
+PASS: every group has Y1–Y4 (four matched rows).
+PASS: group attributes identical across configurations: initial battery/NED positions, seed, energy, wind, odometry model, event times.
+PASS: all four 60-run manifests match the complete matrix.
+Shared event schedule: UAV-002 connection loss at 60 s, restore at 70 s, common return at 180 s.

@@ -30,3 +30,36 @@ ile [üç araçlı PostgreSQL, API ve ATLAS kabul çıktısı](px4-ned-live.txt)
 
 Ortak NED çerçevesinde üç araçla GNSS'siz tarama için [kurulum
 ve komutlar](../px4-ned-grid.md) ve [uçuş, PostgreSQL, API, ATLAS ve PX4 ULog çıktısı](px4-ned-grid.txt).
+
+Üç araç için aynı canlı ölçümün PostgreSQL, REST ve ATLAS arasındaki
+[eşleştirme tablosu](px4-fleet-source-match.md) ve [ekran görüntüsü](px4-fleet-source-match.png).
+
+Karar anı ölçümlerini devir sonuçlarıyla birleştiren [SQL sorgusu](../../database/examples/iha-karar-gecmisi.sql),
+[önceki izole koşu çıktısı](px4-decision-history-query.csv) ve [eksik ölçüm doğrulaması](px4-decision-history-missing.txt).
+
+Sabit %20 ve rota + belirsizlik yöntemleri için [çevrimdışı sınır testi](energy-decision-comparison.md)
+ve [eşleştirilmiş karar kayıtları](energy-decision-comparison.csv).
+
+Enerji nedeniyle erken dönüş ve iki devir koşulunda kalan hücreler için
+[kabul kaydı](partial-grid-early-return.md), [kapalı koşul](partial-grid-closed.csv)
+ve [açık koşul](partial-grid-open.csv).
+
+Kalan hücre için [aday doğrulama senaryoları](handoff-candidates.md) ve
+[seçim, gerekçe ve tahmini bitiş kayıtları](handoff-candidates.csv).
+
+Bağlantı kaybı, gecikmiş kabul, eski sürüm ve çift aday için
+[SITL hücre yetkisi testi](sitl-cell-authority.md) ve [kabul/ret kayıtları](sitl-cell-authority-events.csv).
+
+Devir kabul/onay ayrımı için [POST, PostgreSQL, API ve ATLAS eşleştirmesi](handoff-approval-comparison.csv)
+ve [panel ekran görüntüsü](handoff-approval-panel.png).
+
+Ortak dönüş olayı ve üç aracın inişleri için [SITL kabul raporu](sitl-common-return.md),
+[sonuç tablosu](sitl-common-return.csv) ve [uçuş kaydı](sitl-common-return.txt).
+
+Deney başlangıcının sıfırlanması, tohum doğrulaması ve kesme/devam için
+[doğrulama raporu](experiment-reset-resume.md), [başlangıç değerleri](experiment-reset-initial-state.csv)
+ve [konsol kaydı](experiment-reset-resume.txt).
+
+240 koşunun [çıktı denetimi ve geçerlilik kuralları](../experiment-output-audit.md),
+[sentetik test çıktısı](experiment-audit-sample.txt), [örnek denetim tablosu](experiment-audit-sample.csv)
+ve [güncel 240 satırlık denetim tablosu](experiment-audit-current.csv).

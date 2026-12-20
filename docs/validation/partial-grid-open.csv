@@ -1,0 +1,2 @@
+run_id,previous_owner,cell_row,cell_column,visit_order,handoff_mode,disposition
+1,UAV-001,1,2,2,open,ready_for_transfer

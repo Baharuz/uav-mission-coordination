@@ -1,0 +1,11 @@
+id,name,status
+2,reset-smoke:previous-fixture,cancelled
+3,reset-smoke:open-easy-101-Y1,cancelled
+4,reset-smoke:open-easy-101-Y1,cancelled
+5,reset-smoke:open-easy-101-Y1,cancelled
+6,reset-smoke:open-easy-101-Y1,completed
+7,reset-smoke:open-easy-101-Y2,cancelled
+8,reset-smoke:open-easy-101-Y2,completed
+9,reset-smoke:open-easy-101-Y3,cancelled
+10,reset-smoke:open-easy-101-Y3,completed
+11,reset-smoke:open-easy-101-Y4,completed

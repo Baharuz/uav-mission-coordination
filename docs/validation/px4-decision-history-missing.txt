@@ -1,0 +1,9 @@
+Geçici test verisi (izole atlas_obs; işlem ROLLBACK ile geri alındı)
+Koşu 1, araç UAV-001, sürüm 3; eksik ölçüm işaretleri:
+battery_missing
+frame_missing
+measurement_time_missing
+position_missing
+uncertainty_missing
+uncertainty_time_missing
+Kalan kalıcı karar sayısı: 2

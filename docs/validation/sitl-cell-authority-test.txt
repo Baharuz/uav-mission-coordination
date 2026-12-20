@@ -1,0 +1,8 @@
+Old owner UAV-001 disconnected without release (simulated closed connection).
+Before expiry: previous_authority_active active authority: [(1, 1)]
+Delayed acceptance: acceptance_deadline_expired active authority: []
+Fresh acceptance after expiry: accepted active authority: [(2, 2)]
+Late version-1 acceptance and release: stale_version stale_version active authority: [(2, 2)]
+Explicit release before expiry: released active authority: []
+Concurrent candidates: [(1, 'stale_version'), (3, 'accepted')] active authority: [(3, 2)]
+Recorded audit events: 9
