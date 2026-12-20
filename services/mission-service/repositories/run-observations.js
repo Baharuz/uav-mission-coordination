@@ -1,7 +1,7 @@
 const { MissionError, id } = require('../domain/mission');
 
 const snapshots = `
-  SELECT d.serial_number, d.id AS drone_id, t.recorded_at, t.measurement_timestamp,
+  SELECT a.mission_id AS run_id, d.serial_number, d.id AS drone_id, t.recorded_at, t.measurement_timestamp,
     t.north_m, t.east_m, t.down_m, t.frame_id, t.mission_frame_id,
     t.mission_north_m, t.mission_east_m, t.mission_down_m,
     t.horizontal_uncertainty_m, t.uncertainty_received_at, t.uncertainty_source,
@@ -47,15 +47,31 @@ class RunObservations {
     const runId = id(missionId, 'run ID');
     const { rows } = await this.pool.query('SELECT id FROM missions WHERE id = $1', [runId]);
     if (!rows.length) throw new MissionError(404, 'Mission not found');
-    const [observations, handoffs] = await Promise.all([
+    const [observations, handoffs, records] = await Promise.all([
       this.pool.query(snapshots, [runId]),
-      this.pool.query(`SELECT h.*, old.serial_number AS previous_serial, next.serial_number AS new_serial
+      this.pool.query(`SELECT h.*, old.serial_number AS previous_serial, next.serial_number AS new_serial,
+                       CASE WHEN h.outcome = 'failed' THEN 'failed'
+                            WHEN h.approved_at IS NULL THEN 'unapproved'
+                            ELSE 'approved' END AS approval_status
                        FROM mission_handoff_history h
                        JOIN drones old ON old.id = h.previous_owner
                        JOIN drones next ON next.id = h.new_owner
-                       WHERE h.mission_id = $1 ORDER BY h.version DESC LIMIT 200`, [runId])
+                       WHERE h.mission_id = $1 ORDER BY h.version DESC LIMIT 200`, [runId]),
+      this.pool.query(`SELECT t.id, t.mission_id AS run_id, d.serial_number, t.drone_id,
+          t.recorded_at, t.measurement_timestamp, t.north_m, t.east_m, t.down_m,
+          t.frame_id, t.mission_frame_id, t.mission_north_m, t.mission_east_m, t.mission_down_m,
+          t.horizontal_uncertainty_m, t.uncertainty_received_at, t.battery_percent,
+          ARRAY_REMOVE(ARRAY[
+            CASE WHEN t.measurement_timestamp IS NULL THEN 'position_missing'
+                 WHEN t.position_valid IS DISTINCT FROM true THEN 'position_invalid' END,
+            CASE WHEN t.horizontal_uncertainty_m IS NULL THEN 'uncertainty_missing' END,
+            CASE WHEN t.battery_percent IS NULL THEN 'battery_missing' END
+          ], NULL) AS missing
+        FROM telemetry t JOIN drones d ON d.id = t.drone_id
+        WHERE t.mission_id = $1 AND t.mav_system_id IS NOT NULL
+        ORDER BY t.recorded_at DESC, t.id DESC LIMIT 100`, [runId])
     ]);
-    return { run_id: String(runId), observations: observations.rows, handoffs: handoffs.rows };
+    return { run_id: String(runId), observations: observations.rows, records: records.rows, handoffs: handoffs.rows };
   }
 
   async recordHandoff(missionId, body) {
@@ -71,22 +87,30 @@ class RunObservations {
     const reason = requiredText(body.decisionReason, 'decision reason');
     const acceptedAt = outcome === 'accepted' ? timestamp(body.acceptedAt, 'acceptance') : null;
     const lease = body.leaseExpiresAt == null ? null : timestamp(body.leaseExpiresAt, 'lease expiry');
+    const approvedAt = body.approvedAt == null ? null : timestamp(body.approvedAt, 'approval');
     const error = outcome === 'failed' ? requiredText(body.errorReason, 'failure reason') : null;
     if (acceptedAt && (!lease || lease <= acceptedAt)) {
       throw new MissionError(400, 'Lease must expire after acceptance');
+    }
+
+    if (approvedAt && (!acceptedAt || approvedAt < acceptedAt || approvedAt >= lease)) {
+      throw new MissionError(400, 'Approval requires acceptance and an unexpired lease');
     }
 
     const { rows } = await this.pool.query(`
       WITH observations AS (${snapshots})
       INSERT INTO mission_handoff_history
         (mission_id, version, previous_owner, new_owner, outcome, accepted_at,
-         lease_expires_at, error_reason, method, decision_reason, observations)
-      SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+         lease_expires_at, error_reason, method, decision_reason, approved_at, observations)
+      SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
         (SELECT jsonb_agg(to_jsonb(observations) ORDER BY serial_number) FROM observations)
       WHERE EXISTS (SELECT 1 FROM observations WHERE drone_id = $3)
         AND EXISTS (SELECT 1 FROM observations WHERE drone_id = $4)
       ON CONFLICT (mission_id, version) DO NOTHING
-      RETURNING *`, [runId, version, previous, next, outcome, acceptedAt, lease, error, method, reason]);
+      RETURNING *, CASE WHEN outcome = 'failed' THEN 'failed'
+                        WHEN approved_at IS NULL THEN 'unapproved'
+                        ELSE 'approved' END AS approval_status`,
+      [runId, version, previous, next, outcome, acceptedAt, lease, error, method, reason, approvedAt]);
     if (!rows.length) throw new MissionError(409, 'Owners must belong to the run and version must be unused');
     return rows[0];
   }

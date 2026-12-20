@@ -7,7 +7,8 @@ from mavsdk.asyncio.plugins.action import ActionAsync
 from mavsdk.asyncio.plugins.offboard import OffboardAsync, PositionNedYaw
 
 
-async def execute_local(repository, run, cells, vehicle, telemetry, transform, frame_id, wait_for):
+async def execute_local(repository, run, cells, vehicle, telemetry, transform, frame_id, wait_for, *,
+                        energy_decision=None):
     action = ActionAsync(vehicle)
     offboard = OffboardAsync(vehicle)
     armed = False
@@ -56,6 +57,10 @@ async def execute_local(repository, run, cells, vehicle, telemetry, transform, f
         await repository.state("surveying")
 
         for cell in cells:
+            if energy_decision is not None and await energy_decision():
+                logging.info("%s energy decision requests local return before cell %d",
+                             repository.serial, cell["visit_order"])
+                break
             target = transform.unproject(float(cell["north_m"]), float(cell["east_m"]), cruise_down)
             await go(target, 25)
             await repository.visited(cell["visit_order"])

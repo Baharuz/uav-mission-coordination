@@ -7,7 +7,7 @@ dist/
 .vscode/
 /services/integration-service/target/
 
-/.px4-run/
+.px4-run/
 
 # Python SOAP local dependencies and caches
 __pycache__/
