@@ -1,0 +1,6 @@
+Live isolated Gazebo world preflight, seed=101
+PASS: 16 cell centers and 304 obstacle-map routes
+PASS: four physical obstacle entities loaded
+PASS: commanded east wind 2.0 m/s, Gazebo service 2.0 m/s
+PASS: commanded east wind 4.0 m/s, Gazebo service 4.0 m/s
+PASS: commanded east wind 1.0 m/s, Gazebo service 1.0 m/s

@@ -149,3 +149,68 @@ kuralı ortak kalır. [Eşleştirme doğrulama çıktısı](validation/experimen
 ## Çıktı denetimi
 
 [240 koşunun sonuç dosyası sözleşmesi, geçerli koşu kuralı ve teknik tekrar doğrulaması](experiment-output-audit.md).
+
+## Canlı SITL pilot ve deney yürütücüsü
+
+`simulation/experiments/sitl_runner.py` manifest satırını izole bir Gazebo
+ve üç PX4 örneği ile yürütür. Her deneme yeni çalışma dizini ve dünya
+oluşturur. Gerçek konum, EKF2 yerel konum ve belirsizlik, PX4 pil ölçümü,
+model pil tüketimi ve bağlantı durumları ayrı CSV alanlarıdır.
+Enerji yöntemi ve görev devrinin etkinliği manifestten okunur.
+
+Pilot kalibrasyonunda sabitlenen ek uygulama parametreleri aşağıdadır.
+Her Y yapılandırmasında aynı değerler kullanılır.
+
+| Parametre | Değer |
+|---|---:|
+| Hücrede tarama süresi | 18 simülasyon saniyesi |
+| UAV-001/002/003 tarama irtifası | 6/8/10 m |
+| Rota hız tahmini | 2 m/s |
+| PX4 yatay hız sınırı | 3 m/s |
+| Hücreye varış toleransı (EKF2/Gazebo gerçek konumu) | 1,0/1,5 m |
+| Dönüş enerji rezervi | 5 yüzde puan + 10 × yatay belirsizlik |
+| Dönüş için iniş süresi tahmini | 8 s |
+| Ortak dönüş / son tarih | 180/240 simülasyon saniyesi |
+
+PX4 `SIM_BAT_DRAIN` ayarı zorluk seviyesine göre `100 / nominal_energy_pp_per_sim_second`
+olarak, `SIM_BAT_MIN_PCT` sıfır olarak ayarlanır. Deney sırasında fiziksel
+SITL pil ölçümü modelden 4 yüzde puandan fazla ayrılırsa teknik kesinti
+kaydedilir. GNSS'siz dönüşü deney yöneticisi yürüttüğü için PX4 pil
+uyarısı etkin, otomatik GNSS dönüşü devre dışıdır.
+
+Bağlantı olayı, deney koordinatörünün UAV-002 ile görev komut kanalı
+üzerinde uygulanır. Yerel denetleyici son güvenli konumu korur ve bağımsız
+odometri beslemesi devam eder. Yeniden bağlanma sonrasında yerel rota sürer.
+Engelli dünyada Gazebo'ya fiziksel engeller eklenir; 1 m çözünürlükte
+rota araması, 1 m engel güvenlik mesafesini kullanır. Rüzgâr ve odometri
+örnekleri tohum, araç ve simülasyon zamanından türetilir.
+Bu deney yürütücüsü bilimsel SITL ölçümlerini çalışma dizinine kaydeder;
+ATLAS üretim veritabanına yazmaz. PostgreSQL yetki/devir işlemlerinin kabul
+testleri kendi doğrulama kayıtlarında bulunmaktadır.
+
+### Pilot ve ana deney komutları
+
+ROS Jazzy ve PX4/Gazebo paketi kurulu ortamda PyMAVLink, psycopg ve
+Gazebo Python taşıma bağları bulunan sanal ortam kullanılır.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+export PYTHONPATH="$PYTHONPATH:/usr/lib/python3/dist-packages"
+python simulation/experiments/sitl_runner.py \
+  --px4-package "$PX4_PACKAGE" --results-dir "$PILOT_RESULTS" \
+  --work-dir "$PILOT_WORK" --version "$STUDY_VERSION"
+python simulation/experiments/verify_live_pilots.py \
+  --results-dir "$PILOT_RESULTS" --work-dir "$PILOT_WORK" --version "$STUDY_VERSION"
+python simulation/experiments/run_study.py \
+  --px4-package "$PX4_PACKAGE" --pilot-results "$PILOT_RESULTS" \
+  --pilot-work "$PILOT_WORK" --results-dir "$STUDY_RESULTS" \
+  --work-dir "$STUDY_WORK" --report "$STUDY_REPORT" --version "$STUDY_VERSION"
+```
+
+Ana çalıştırıcı dört pilotun geçerli olması, gerçek ölçüm dosyalarının
+mevcudiyeti, etkin yöntemlerin doğru çalışması ve engelli dünya/rüzgâr
+ön kontrolünün başarılı olması durumunda 240 satırı yürütmeye başlar.
+Pilot dosyaları ana çalışma dışında tutulur. Ana çalıştırıcı tamamlanan
+koşuları atlar; teknik kesintinin kaydını saklar ve sonraki başlatmada
+aynı koşu kimliğine yeni deneme numarası verir. Çalışma dizini ve sonuç
+klasörleri sürüm bazında ayrı olmalıdır.

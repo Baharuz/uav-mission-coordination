@@ -1,0 +1,22 @@
+240-run launch snapshot (UTC): 2026-12-22 00:00:46
+    }
+  }
+]
+PASS: 16 cell centers and 304 obstacle-map routes
+PASS: four physical obstacle entities loaded
+PASS: commanded east wind 2.0 m/s, Gazebo service 2.0 m/s
+PASS: commanded east wind 4.0 m/s, Gazebo service 4.0 m/s
+PASS: commanded east wind 1.0 m/s, Gazebo service 1.0 m/s
+START 240-run study: {'missing': 240}
+UAV-001 ACK 176 0
+UAV-002 ACK 176 0
+UAV-003 ACK 176 0
+UAV-001 ACK 400 0
+UAV-002 ACK 400 0
+UAV-003 ACK 400 0
+Active attempt: open-easy-101-Y1-attempt-1-0fx50qn9
+Measurement CSV line count: 318
+elapsed_sim_s,vehicle,north_m,east_m,down_m,truth_north_m,truth_east_m,truth_down_m,horizontal_error_m,horizontal_uncertainty_m,model_battery_pct,px4_battery_pct,connected,state
+52.42399999999999,UAV-003,17.094413576131046,23.009655142342808,-9.996997937560081,17.06181272467953,22.98873466851564,-10.087201574137595,0.03873605220614291,0.05650125443935394,89.51520000002171,90,True,survey
+52.92399999999999,UAV-001,10.958338672018726,29.029362346020207,-5.998383790254593,10.961159042583148,29.034894679527262,-5.856915496164006,0.0062097668357148405,0.05606186017394066,89.41520000002188,89,True,survey
+52.92399999999999,UAV-002,17.045283298997674,29.04267139096919,-7.997530277818441,17.032582295140845,29.043696172649963,-7.961540901304857,0.012742279092236283,0.057935647666454315,89.41520000002188,90,True,survey

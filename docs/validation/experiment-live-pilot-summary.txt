@@ -1,0 +1,63 @@
+[
+  {
+    "run_id": "open-easy-101-Y1",
+    "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+    "outcome": "success",
+    "cells_visited": 16,
+    "elapsed_sim_s": 176.684,
+    "measurement_rows": 993,
+    "energy_decisions": 390,
+    "handoffs": 0,
+    "event_states": {
+      "connection_loss": "applied",
+      "connection_restore": "applied",
+      "common_return": "not_reached"
+    }
+  },
+  {
+    "run_id": "open-easy-101-Y2",
+    "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+    "outcome": "success",
+    "cells_visited": 16,
+    "elapsed_sim_s": 177.688,
+    "measurement_rows": 995,
+    "energy_decisions": 390,
+    "handoffs": 0,
+    "event_states": {
+      "connection_loss": "applied",
+      "connection_restore": "applied",
+      "common_return": "not_reached"
+    }
+  },
+  {
+    "run_id": "open-easy-101-Y3",
+    "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+    "outcome": "success",
+    "cells_visited": 16,
+    "elapsed_sim_s": 176.896,
+    "measurement_rows": 993,
+    "energy_decisions": 390,
+    "handoffs": 0,
+    "event_states": {
+      "connection_loss": "applied",
+      "connection_restore": "applied",
+      "common_return": "not_reached"
+    }
+  },
+  {
+    "run_id": "open-easy-101-Y4",
+    "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+    "outcome": "success",
+    "cells_visited": 16,
+    "elapsed_sim_s": 176.972,
+    "measurement_rows": 994,
+    "energy_decisions": 390,
+    "handoffs": 0,
+    "event_states": {
+      "connection_loss": "applied",
+      "connection_restore": "applied",
+      "common_return": "not_reached"
+    }
+  }
+]
+PASS: 4/4 actual pilot runs and independent measurement records

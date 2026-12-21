@@ -63,3 +63,7 @@ ve [konsol kaydı](experiment-reset-resume.txt).
 240 koşunun [çıktı denetimi ve geçerlilik kuralları](../experiment-output-audit.md),
 [sentetik test çıktısı](experiment-audit-sample.txt), [örnek denetim tablosu](experiment-audit-sample.csv)
 ve [güncel 240 satırlık denetim tablosu](experiment-audit-current.csv).
+
+21–22 Aralık canlı Y1–Y4 pilotları ve 240 koşuluk ana seri başlangıcı için
+[doğrulama raporu](experiment-live-pilots.md), [pilot sonuç tablosu](experiment-live-pilot-outcomes.csv),
+[ham ölçüm ve deneme arşivi](experiment-live-pilot-raw.tar.gz) ve [başlatma kaydı](experiment-study-launch.txt).
