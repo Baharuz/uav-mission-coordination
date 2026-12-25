@@ -45,4 +45,4 @@ Denetim 240 satırlık CSV ve ayrıntılı JSON üretir. Çıkış kodu `0` tüm
 
 [Sentetik örnek konsol çıktısı](validation/experiment-audit-sample.txt), [örnek CSV](validation/experiment-audit-sample.csv), [örnek JSON](validation/experiment-audit-sample.json). Bu veri 13 örnek deneme dosyasıyla oluşturulmuştur. İki geçerli başarı, iki geçerli görev başarısızlığı, beş sorunlu koşu, bir teknik tekrar bekleyen koşu, 230 eksik koşu bulunmuştur. İlk teknik dosyanın SHA-256 değeri denetim öncesi ve sonrası eşleşmiştir.
 
-[Güncel deney CSV](validation/experiment-audit-current.csv) ve [JSON](validation/experiment-audit-current.json) gerçek bilimsel çıktı klasöründe henüz sonuç olmadığını gösterir: 240 koşu bekleniyor. Başlangıç/sıfırlama testleri ayrı doğrulama kayıtlarıdır.
+[Ana seri kayıtları](validation/experiment-main/README.md) geçerli ana koşuları ve teknik denemeleri içerir. [Başlangıç denetimi](validation/experiment-audit-current.csv) serinin başlamasından önce alınmıştır.
