@@ -1,8 +1,8 @@
 # Ana deney sonuçları · Ara sonuç
 
-**13/240 geçerli koşu** · 3/60 eşleştirilmiş grup · 12.921 ölçüm satırı
+**40/240 geçerli koşu** · 10/60 eşleştirilmiş grup · 39.755 ölçüm satırı
 
-Denetlenen 14 denemede 13 başarı, 0 görev başarısızlığı ve 1 teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.
+Denetlenen 42 denemede 40 başarı, 0 görev başarısızlığı ve 2 teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.
 
 Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden hesaplandı. Örnek sayıları ve karekök ortalama kare hataları araç sonuçlarıyla karşılaştırıldı.
 
@@ -13,7 +13,13 @@ Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden 
 | open | easy | 101 | 4/4 | 4 | 0 | [open-easy-101](open-easy-101.tar.gz) |
 | open | easy | 102 | 4/4 | 4 | 0 | [open-easy-102](open-easy-102.tar.gz) |
 | open | easy | 103 | 4/4 | 4 | 0 | [open-easy-103](open-easy-103.tar.gz) |
-| open | easy | 104 | 1/4 | 1 | 0 | [open-easy-104](open-easy-104.tar.gz) |
+| open | easy | 104 | 4/4 | 4 | 0 | [open-easy-104](open-easy-104.tar.gz) |
+| open | easy | 105 | 4/4 | 4 | 0 | [open-easy-105](open-easy-105.tar.gz) |
+| open | easy | 106 | 4/4 | 4 | 0 | [open-easy-106](open-easy-106.tar.gz) |
+| open | easy | 107 | 4/4 | 4 | 0 | [open-easy-107](open-easy-107.tar.gz) |
+| open | easy | 108 | 4/4 | 4 | 0 | [open-easy-108](open-easy-108.tar.gz) |
+| open | easy | 109 | 4/4 | 4 | 0 | [open-easy-109](open-easy-109.tar.gz) |
+| open | easy | 110 | 4/4 | 4 | 0 | [open-easy-110](open-easy-110.tar.gz) |
 
 ## Ham veriyi doğrulama
 
