@@ -2,10 +2,10 @@
 import argparse
 import csv
 import hashlib
+import gzip
 import io
 import json
 import math
-import os
 from pathlib import Path
 import tarfile
 import tempfile
@@ -78,7 +78,6 @@ def export(results, work, output, version, partial=False):
     for group, attempts in groups.items():
         archive = output / f'{group}.tar.gz'
         # Normalize archive metadata so unchanged matched groups keep the same digest.
-        import gzip
         with archive.open('wb') as handle, gzip.GzipFile(filename='',mode='wb',fileobj=handle,mtime=0) as gz:
             with tarfile.open(fileobj=gz,mode='w|') as tar:
                 for attempt in attempts:
@@ -117,6 +116,42 @@ def export(results, work, output, version, partial=False):
                    technical_interruptions=sum(a['outcome']=='technical_interruption' for a in report['attempts']),
                    outcomes=report['valid_outcomes'], measurement_rows=sum(r['measurement_rows'] for r in outcomes),
                    issues=report['issue_counts'],version=version)
+    state = 'Tamamlandı' if summary['complete'] else 'Ara sonuç'
+    page = [
+        f"# Ana deney sonuçları · {state}",
+        '',
+        f"**{len(valid)}/{len(expected)} geçerli koşu** · {summary['complete_groups']}/60 eşleştirilmiş grup · "
+        f"{summary['measurement_rows']:,} ölçüm satırı".replace(',', '.'),
+        '',
+        f"Denetlenen {summary['attempts']} denemede {summary['outcomes'].get('success',0)} başarı, "
+        f"{summary['outcomes'].get('mission_failure',0)} görev başarısızlığı ve "
+        f"{summary['technical_interruptions']} teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.",
+        '',
+        'Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden hesaplandı. '
+        'Örnek sayıları ve karekök ortalama kare hataları araç sonuçlarıyla karşılaştırıldı.',
+        '',
+        '[Sonuçlar](outcomes.csv) · [240 koşunun durumu](audit.csv) · [Deneme geçmişi](audit.json) · [Özet](summary.json)',
+        '',
+        '| Harita | Zorluk | Tohum | Geçerli koşu | Başarı | Görev başarısızlığı | Ham kayıtlar |',
+        '|---|---|---:|---:|---:|---:|---|',
+    ]
+    for group in groups:
+        subset = [row for row in outcomes if expected[row['run_id']]['group_key'] == group]
+        settings = expected[groups[group][0]['run_id']]
+        successes = sum(row['outcome']=='success' for row in subset)
+        page.append(f"| {settings['map']} | {settings['difficulty']} | {settings['seed']} | {len(subset)}/4 "
+                    f"| {successes} | {len(subset)-successes} | [{group}]({group}.tar.gz) |")
+    page += ['', '## Ham veriyi doğrulama', '',
+             'Depo kökünden aşağıdaki komutları çalıştırın. Bir teknik kesinti olursa '
+             'ilk kayıt saklanır. Yeni deneme aynı koşu kimliğini ve artan deneme numarasını taşır.',
+             '', '```bash', 'set -e', 'source_dir=docs/validation/experiment-main',
+             'raw=$(mktemp -d)', '(cd "$source_dir" && sha256sum -c SHA256SUMS)',
+             'for file in "$source_dir"/*.tar.gz; do tar -xzf "$file" -C "$raw"; done',
+             'python3 simulation/experiments/export_study.py --results-dir "$raw/results" '
+             '--work-dir "$raw/work" --output "$raw/check" --version ' + version + ('' if summary['complete'] else ' --partial'),
+             'diff -u "$source_dir/outcomes.csv" "$raw/check/outcomes.csv"',
+             'diff -u "$source_dir/audit.csv" "$raw/check/audit.csv"', '```', '']
+    (output/'README.md').write_text('\n'.join(page), encoding='utf-8')
     (output/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     return summary
 

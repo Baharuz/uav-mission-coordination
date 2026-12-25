@@ -1,14 +1,14 @@
 {
   "complete": false,
-  "valid_runs": 4,
+  "valid_runs": 13,
   "planned_runs": 240,
-  "complete_groups": 1,
-  "attempts": 5,
+  "complete_groups": 3,
+  "attempts": 14,
   "technical_interruptions": 1,
   "outcomes": {
-    "success": 4
+    "success": 13
   },
-  "measurement_rows": 3975,
+  "measurement_rows": 12921,
   "issues": {},
   "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb"
 }

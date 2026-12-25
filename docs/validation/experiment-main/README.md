@@ -1,48 +1,31 @@
-# Ana deney sonuçları · ilk eşleştirilmiş grup
+# Ana deney sonuçları · Ara sonuç
 
-25 Aralık 2026 tarihli bu ara çıktıda **4/240 geçerli ana koşu** var.
-Açık harita, kolay zorluk ve 101 tohumu için Y1–Y4 tamamlandı. Her biri 16
-hücreyi ziyaret etti ve üç aracın da inişi kaydedildi. Dört ayrı pilot bu
-sayıya dahil edilmedi. Bu grupta enerji nedeniyle görev devri gerçekleşmedi.
+**13/240 geçerli koşu** · 3/60 eşleştirilmiş grup · 12.921 ölçüm satırı
 
-| Koşu | Deneme | Süre (sim. s) | Ölçüm satırı | Görev sonucu |
-|---|---:|---:|---:|---|
-| open-easy-101-Y1 | 1 | 176,880 | 994 | Başarılı |
-| open-easy-101-Y2 | 1 | 176,896 | 994 | Başarılı |
-| open-easy-101-Y3 | 1 | 176,812 | 993 | Başarılı |
-| open-easy-101-Y4 | 2 | 176,872 | 994 | Başarılı |
+Denetlenen 14 denemede 13 başarı, 0 görev başarısızlığı ve 1 teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.
 
-Y4 ilk denemede teknik kesinti yaşadı. İlk denemeye ait kurtarılmış kayıt
-ve boş ölçüm dosyası arşivde korundu. Denetleyici Y4 için ikinci denemeyi
-seçti. Böylece beş deneme dosyası dört bilimsel sonuç üretti.
+Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden hesaplandı. Örnek sayıları ve karekök ortalama kare hataları araç sonuçlarıyla karşılaştırıldı.
 
-- [Koşu tablosu ve SHA-256 özetleri](outcomes.csv)
-- [240 plan satırının durumları](audit.csv) ve [deneme zincirleri](audit.json)
-- [Özet](summary.json) ve [ham JSON / CSV arşivi](open-easy-101.tar.gz)
+[Sonuçlar](outcomes.csv) · [240 koşunun durumu](audit.csv) · [Deneme geçmişi](audit.json) · [Özet](summary.json)
 
-Her aracın örnek sayısı ve yatay konum RMSE değeri Gazebo referansı ile
-EKF2 kestirimi arasındaki farklardan yeniden hesaplandı. Toplam 3.975 ölçüm
-satırı doğrulandı. Eksik 236 satır bu arşivin kapsamı dışındadır.
+| Harita | Zorluk | Tohum | Geçerli koşu | Başarı | Görev başarısızlığı | Ham kayıtlar |
+|---|---|---:|---:|---:|---:|---|
+| open | easy | 101 | 4/4 | 4 | 0 | [open-easy-101](open-easy-101.tar.gz) |
+| open | easy | 102 | 4/4 | 4 | 0 | [open-easy-102](open-easy-102.tar.gz) |
+| open | easy | 103 | 4/4 | 4 | 0 | [open-easy-103](open-easy-103.tar.gz) |
+| open | easy | 104 | 1/4 | 1 | 0 | [open-easy-104](open-easy-104.tar.gz) |
 
-## Yeniden doğrulama
+## Ham veriyi doğrulama
 
-Depo kökünden çalıştırın. Denetleyici tüm manifestteki eksikleri saydığı
-için ara kayıtta 236 eksik görülmesi beklenir. Sürüm kimliği ham kayıttaki
-deney koduna aittir.
+Depo kökünden aşağıdaki komutları çalıştırın. Bir teknik kesinti olursa ilk kayıt saklanır. Yeni deneme aynı koşu kimliğini ve artan deneme numarasını taşır.
 
 ```bash
+set -e
+source_dir=docs/validation/experiment-main
 raw=$(mktemp -d)
-(cd docs/validation/experiment-main && sha256sum -c SHA256SUMS)
-for file in docs/validation/experiment-main/*.tar.gz; do
-  tar -xzf "$file" -C "$raw"
-done
-python3 simulation/experiments/export_study.py \
-  --results-dir "$raw/results" --work-dir "$raw/work" \
-  --output "$raw/check" --version "$(python3 -c 'import json; print(json.load(open("docs/validation/experiment-main/summary.json"))["version"])')" --partial
-diff -u docs/validation/experiment-main/outcomes.csv "$raw/check/outcomes.csv"
+(cd "$source_dir" && sha256sum -c SHA256SUMS)
+for file in "$source_dir"/*.tar.gz; do tar -xzf "$file" -C "$raw"; done
+python3 simulation/experiments/export_study.py --results-dir "$raw/results" --work-dir "$raw/work" --output "$raw/check" --version f6ca3189e804aa82d39a0d96ad078e1d6e4489eb --partial
+diff -u "$source_dir/outcomes.csv" "$raw/check/outcomes.csv"
+diff -u "$source_dir/audit.csv" "$raw/check/audit.csv"
 ```
-
-Nihai dışa aktarma komutunda `--partial` kaldırılır. Yürütücü 240 geçerli
-koşu tamamlanınca sonuçları çalışma alanındaki `final/` dizinine kaydeder.
-Geçerli görev başarısızlıkları bilimsel sonuç sayılır. Teknik kesintilerin
-tümü deneme geçmişinde saklanır.
