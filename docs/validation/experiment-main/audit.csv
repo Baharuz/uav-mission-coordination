@@ -39,10 +39,10 @@ open-easy-110-Y1,open-easy-110,Y1,110,valid_result,1,,1,success,f6ca3189e804aa82
 open-easy-110-Y2,open-easy-110,Y2,110,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,open-easy-110-Y2--attempt-1.json
 open-easy-110-Y3,open-easy-110,Y3,110,valid_result,2,1,2,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,open-easy-110-Y3--attempt-2.json
 open-easy-110-Y4,open-easy-110,Y4,110,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,open-easy-110-Y4--attempt-1.json
-open-medium-101-Y1,open-medium-101,Y1,101,missing,0,,,,,
-open-medium-101-Y2,open-medium-101,Y2,101,missing,0,,,,,
-open-medium-101-Y3,open-medium-101,Y3,101,missing,0,,,,,
-open-medium-101-Y4,open-medium-101,Y4,101,missing,0,,,,,
+open-medium-101-Y1,open-medium-101,Y1,101,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,open-medium-101-Y1--attempt-1.json
+open-medium-101-Y2,open-medium-101,Y2,101,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,open-medium-101-Y2--attempt-1.json
+open-medium-101-Y3,open-medium-101,Y3,101,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,open-medium-101-Y3--attempt-1.json
+open-medium-101-Y4,open-medium-101,Y4,101,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,open-medium-101-Y4--attempt-1.json
 open-medium-102-Y1,open-medium-102,Y1,102,missing,0,,,,,
 open-medium-102-Y2,open-medium-102,Y2,102,missing,0,,,,,
 open-medium-102-Y3,open-medium-102,Y3,102,missing,0,,,,,
