@@ -1,12 +1,12 @@
 {
   "expected_runs": 240,
-  "attempt_files": 60,
+  "attempt_files": 64,
   "status_counts": {
-    "valid_result": 56,
-    "missing": 184
+    "valid_result": 60,
+    "missing": 180
   },
   "valid_outcomes": {
-    "success": 56
+    "success": 60
   },
   "issue_counts": {},
   "issues": [],
@@ -744,52 +744,52 @@
       "group_key": "open-medium-105",
       "configuration": "Y1",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
+      "status": "valid_result",
+      "attempt_files": 1,
       "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "valid_attempt_no": 1,
+      "valid_outcome": "success",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "open-medium-105-Y1--attempt-1.json"
     },
     {
       "run_id": "open-medium-105-Y2",
       "group_key": "open-medium-105",
       "configuration": "Y2",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
+      "status": "valid_result",
+      "attempt_files": 1,
       "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "valid_attempt_no": 1,
+      "valid_outcome": "success",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "open-medium-105-Y2--attempt-1.json"
     },
     {
       "run_id": "open-medium-105-Y3",
       "group_key": "open-medium-105",
       "configuration": "Y3",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
+      "status": "valid_result",
+      "attempt_files": 1,
       "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "valid_attempt_no": 1,
+      "valid_outcome": "success",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "open-medium-105-Y3--attempt-1.json"
     },
     {
       "run_id": "open-medium-105-Y4",
       "group_key": "open-medium-105",
       "configuration": "Y4",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
+      "status": "valid_result",
+      "attempt_files": 1,
       "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "valid_attempt_no": 1,
+      "valid_outcome": "success",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "open-medium-105-Y4--attempt-1.json"
     },
     {
       "run_id": "open-medium-106-Y1",
@@ -3668,6 +3668,42 @@
       "run_id": "open-medium-104-Y4",
       "attempt_no": 2,
       "file": "open-medium-104-Y4--attempt-2.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "success",
+      "reason": "coverage_and_return_complete",
+      "record_errors": []
+    },
+    {
+      "run_id": "open-medium-105-Y1",
+      "attempt_no": 1,
+      "file": "open-medium-105-Y1--attempt-1.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "success",
+      "reason": "coverage_and_return_complete",
+      "record_errors": []
+    },
+    {
+      "run_id": "open-medium-105-Y2",
+      "attempt_no": 1,
+      "file": "open-medium-105-Y2--attempt-1.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "success",
+      "reason": "coverage_and_return_complete",
+      "record_errors": []
+    },
+    {
+      "run_id": "open-medium-105-Y3",
+      "attempt_no": 1,
+      "file": "open-medium-105-Y3--attempt-1.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "success",
+      "reason": "coverage_and_return_complete",
+      "record_errors": []
+    },
+    {
+      "run_id": "open-medium-105-Y4",
+      "attempt_no": 1,
+      "file": "open-medium-105-Y4--attempt-1.json",
       "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
       "outcome": "success",
       "reason": "coverage_and_return_complete",
