@@ -37,7 +37,13 @@ def main():
     components = {c["id"]: c["status"] for c in status["components"]}
     assert expected <= components.keys(), components
     assert all(components[id] == "online" for id in expected), components
-    print("Gateway roles and six SOA health probes: OK")
+    # Internet access is optional for the local SOA demo.
+    assert components['open-meteo'] in ('online', 'offline'), components
+    assert status['summary']['total'] == len(components) == 7
+    flow = next(f for f in status['flows'] if f['id'] == 'mission-preflight')
+    assert [s['componentId'] for s in flow['steps']] == ['api-gateway','open-meteo','mission-service']
+    assert flow['status'] == ('online' if components['open-meteo'] == 'online' else 'degraded')
+    print('Gateway roles and six local SOA probes: OK. Open-Meteo:', components['open-meteo'])
     assert camel != fleet, "SOAP ports must differ"
     ns = "{http://schemas.xmlsoap.org/wsdl/soap/}"
     for base, path in ((camel, "/soap/fleet.wsdl"), (fleet, "/soap/fleet?wsdl")):

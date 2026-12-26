@@ -5,6 +5,8 @@ ATLAS Vue dashboard, Node API Gateway, Apache Camel, Mission Service, Telemetry 
 For the database course presentation, use the
 [slide content](docs/presentation-content.md) and [live demo runbook](docs/demo-runbook.md).
 
+[ATLAS uçuş öncesi hava kontrolü ve başlatma kuralları](docs/mission-preflight.md)
+
 ## Run the database-backed dashboard
 
 Install PostgreSQL and create a database named `uav_missions`. From the repository

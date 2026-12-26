@@ -10,6 +10,9 @@ flowchart TB
     Failed["RabbitMQ · uav.telemetry.invalid"]
     Mission["4 · Uygulama: Mission Service"]
     Telemetry["4 · Uygulama: Telemetry Service"]
+    Weather["4 · Uygulama: Weather Service"]
+    Meteo["Harici API · Open-Meteo"]
+    Envelope["5 · Etki alanı: uçuş zarfı · flight-envelope.js"]
     Domain["5 · Etki alanı: görev doğrulama ve durum geçişleri"]
     MissionRepo["6 · MissionRepository / DashboardRepository"]
     TelemetryRepo["6 · TelemetryRepository"]
@@ -22,6 +25,10 @@ flowchart TB
     Rabbit -->|Reddedilen ileti| Failed
     Gateway -->|Yerel HTTP| Mission
     Gateway -->|gRPC GetDrones| Telemetry
+    Mission -->|Görev noktası ve Manisa sorgusu| Weather
+    Weather <-->|HTTPS / JSON| Meteo
+    Gateway -.->|Harici API yoklaması| Weather
+    Mission -->|Hava, İHA tipi ve pil| Envelope
     Mission --> Domain
     Mission --> MissionRepo
     Telemetry --> TelemetryRepo
@@ -36,14 +43,34 @@ durum kodu ile JSON yanıtını döndürür. SQL, PostgreSQL istemcisi ve prosed
 uyarı ve maskeli kullanıcı okuma modellerini sunar. Gateway dışındaki
 HTTP alım uçları yerel ve güvenilen geliştirme ortamı için loopback'e bağlıdır.
 
+## Hava servisi ve uçuş zarfı
+
+Weather Service, Open-Meteo sorgularını, yanıt doğrulamasını ve koordinata
+göre beş dakikalık önbelleği yönetir. Mission Service aynı sağlayıcıyı
+ve [uçuş zarfı kurallarını](../services/mission-service/domain/flight-envelope.js)
+Genel Bakış ve görev kontrolü için kullanır. Genel Bakış'ta Manisa için
+10, 80 ve 120 m rüzgârlarının iki modele etkisi gösterilir. Görevde ilk
+rota noktası, hedef irtifaya en yakın seviye ve atanmış İHA'ların güncel
+pilleri kullanılır. Rota yoksa Manisa'daki 10 m seviyesi kullanılır.
+
+Sistem Durumu, altı yerel bileşen ve **Harici API · Open-Meteo** için
+yedi yoklama gösterir. Dördüncü akış **Görev → Open-Meteo → Pre-Flight**
+adını taşır. Gateway, Manisa için 1,5 saniye bütçeyle doğrudan sağlayıcı
+yanıtını doğrular. Bu yoklama beş dakikalık hava önbelleğini atlar.
+Bağlantı kesilirse sağlayıcı çevrimdışı, yerel bileşenler çalışıyorsa
+akış kısmi görünür. Bir görevin uçuş kararı için kendi kontrolü kullanılır.
+
 ## Görev yaşam döngüsü
 
 | HTTP yolu | Yetki | Başarılı yanıt |
 | --- | --- | --- |
+| `GET /api/weather` | Viewer, Operator, Admin | 200, varsayılan Manisa veya `?lat=&lon=` koordinatı için hava verisi ve üç seviyede modele göre genel uygunluk. Hava kaynağına erişilemezse 503 |
+| `GET /api/missions/:id/preflight` | Viewer, Operator, Admin | 200, her araç için karar ve Türkçe gerekçeler. Salt okunur kontrol |
+| `GET /api/drones` / `GET /api/drones/:id` | Viewer, Operator, Admin | 200, Telemetry Service üzerinden gRPC `GetDrones` ve `GetDroneById` yanıtları |
 | `GET /api/missions` | Viewer, Operator, Admin | 200, en yeni 100 görev |
 | `POST /api/missions` | Operator, Admin | 201, oluşturulan görev |
 | `POST /api/missions/:id/assign` | Operator, Admin | 204 |
-| `PATCH /api/missions/:id/status` | Operator, Admin | 200, güncellenen görev |
+| `PATCH /api/missions/:id/status` | Operator, Admin | 200, güncellenen görev. Başlatmada hava engeli varsa 409, görev planlı kalır ve kritik uyarı kaydedilir |
 | `POST /api/missions/:id/complete` | Operator, Admin | 204 |
 | `POST /api/missions/:id/cancel` | Operator, Admin | 204 |
 | `GET /api/missions/:id/history` | Viewer, Operator, Admin | 200, kronolojik durum geçmişi |
@@ -55,6 +82,15 @@ adı kırpıldıktan sonra 1–200 karakter olmalıdır. `createdBy` mevcut bir
 kullanıcıyı, `operatorId` ise PostgreSQL'de operator rolü bulunan bir
 kullanıcıyı göstermelidir. Paylaşılan API anahtarı oturum sahibini temsil
 etmediğinden bu kimlikler istek gövdesinden alınır.
+
+`planned → active` geçişinde Mission Service hava verisini kilitlerden önce alır.
+İşlem içinde rota noktasını, atamaları ve pil değerlerini tekrar kontrol eder.
+Tek bir `no_go` kararı ilgili araç için `critical` uyarısı oluşturur. Uyarı
+kaydı kesinleşince HTTP 409 döner. `overrideWeather: true` ile yetkili
+operator veya admin açık onay verirse Gateway rolü `/api/session` ile
+doğrulanır, ilgili araca `warning` yazılır ve görev başlatılır.
+Hava verisi alınamazsa `weather_unavailable` ve `caution` ile mevcut görev
+kuralları uygulanır. [Karar sınırları ve örnek istekler](mission-preflight.md).
 
 Görev `planned` olarak açılır. İzin verilen geçişler
 `planned → active`, `planned → cancelled`, `active → completed` ve

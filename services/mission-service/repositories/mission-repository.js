@@ -53,11 +53,25 @@ class MissionRepository {
 
   async assignments(id) {
     const { rows } = await this.db.query(
-      `SELECT a.mission_id, a.drone_id, d.name AS drone_name, d.serial_number, d.status AS drone_status,
+      `SELECT a.mission_id, a.drone_id, d.name AS drone_name, d.serial_number, d.model, d.status AS drone_status,
          d.battery_percent, a.operator_id, u.display_name AS operator_name, a.assigned_at
        FROM mission_assignments a JOIN drones d ON d.id = a.drone_id JOIN users u ON u.id = a.operator_id
        WHERE a.mission_id = $1 ORDER BY a.assigned_at DESC`, [id]);
     return rows;
+  }
+
+  async firstWaypoint(id) {
+    const { rows } = await this.db.query(
+      `SELECT latitude::float8 AS latitude, longitude::float8 AS longitude,
+              target_altitude_m::float8 AS "targetAltitudeM"
+       FROM waypoints WHERE mission_id = $1 ORDER BY sequence_no LIMIT 1`, [id]);
+    return rows[0];
+  }
+
+  async weatherAlert(missionId, droneId, severity, message) {
+    await this.db.query(
+      'INSERT INTO alerts(mission_id, drone_id, severity, message) VALUES ($1, $2, $3, $4)',
+      [missionId, droneId, severity, message]);
   }
 
   async waypoints(id) {

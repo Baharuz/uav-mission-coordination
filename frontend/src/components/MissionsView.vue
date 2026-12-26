@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import axios from 'axios'
 import RunObservations from './RunObservations.vue'
 import { formatTime, statusText } from '../utils/format'
@@ -36,6 +36,58 @@ const globalHistoryLoading = ref(false)
 // Assign drone form state
 const assignDroneId = ref('')
 const assignOperatorId = ref('')
+const preflight = ref(null)
+const preflightBusy = ref(false)
+const preflightError = ref(false)
+let flightRequest
+const decisionText = { go: 'GO · Uçuşa uygun', caution: 'CAUTION · Dikkat', no_go: 'NO-GO · Uçuş engeli' }
+const shortDecision = { go: 'Hava: GO', caution: 'Hava: DİKKAT', no_go: 'Hava: NO-GO' }
+
+function candidateWeatherDecision(drone) {
+  const weather = preflight.value?.weather
+  if (!weather) return null
+  const model = String(drone.model || '').trim().toLowerCase().replace(/[-_ ]+/g, ' ')
+  const isWing = ['fixed wing', 'fixedwing', 'sabit kanat'].includes(model)
+  const [windWarn, windLimit] = isWing ? [35, 50] : [25, 35]
+  const [rainWarn, rainLimit] = isWing ? [1, 4] : [0.5, 2]
+  const { windSpeedKmh: wind, precipitationMm: rain, weatherCode: code } = weather
+  let level = 'go'
+  const bump = next => {
+    const rank = { go: 0, caution: 1, no_go: 2 }
+    if (rank[next] > rank[level]) level = next
+  }
+  if (wind > windLimit) bump('no_go')
+  else if (wind > windWarn) {
+    bump('caution')
+    if (drone.battery_percent < 40) bump('no_go')
+  }
+  if (rain > rainLimit) bump('no_go')
+  else if (rain > rainWarn) bump('caution')
+  if ((code >= 95 && code <= 99) || [56, 57, 66, 67, 85, 86].includes(code) || (code >= 71 && code <= 77)) bump('no_go')
+  if (code >= 45 && code <= 48) bump('caution')
+  return level
+}
+
+async function refreshPreflight(missionId = props.selectedMissionId) {
+  flightRequest?.abort()
+  const request = new AbortController()
+  flightRequest = request
+  preflightBusy.value = true
+  preflightError.value = false
+  try {
+    const { data } = await axios.get(`${props.api}/api/missions/${missionId}/preflight`,
+      { ...requestConfig(), signal: request.signal, timeout: 8500 })
+    if (!request.signal.aborted) preflight.value = data
+  } catch {
+    if (!request.signal.aborted) {
+      preflight.value = null
+      preflightError.value = true
+    }
+  } finally {
+    if (!request.signal.aborted) preflightBusy.value = false
+  }
+}
+
 const actionBusy = ref(false)
 const feedback = ref({ type: '', text: '' })
 
@@ -82,7 +134,7 @@ async function fetchMissionDetails(missionId) {
   detailsLoading.value = true
   try {
     const response = await axios.get(`${props.api}/api/missions/${missionId}/details`, requestConfig())
-    details.value = response.data
+    if (Number(missionId) === Number(props.selectedMissionId)) details.value = response.data
   } catch (err) {
     setFeedback('error', err.response?.data?.error || 'Görev detayları yüklenemedi.')
   } finally {
@@ -161,21 +213,26 @@ async function assignDrone() {
   }
 }
 
-async function updateStatus(nextStatus) {
+async function updateStatus(nextStatus, overrideWeather = false) {
   if (!canWrite.value || !activeMission.value) return
+  const missionId = activeMission.value.id
   actionBusy.value = true
+  flightRequest?.abort()
+  preflightBusy.value = false
   setFeedback('', '')
   try {
     if (nextStatus === 'completed') {
       await axios.post(`${props.api}/api/missions/${activeMission.value.id}/complete`, {}, requestConfig())
       setFeedback('success', `complete_mission prosedürü çalıştırıldı: Görev #${activeMission.value.id} tamamlandı ve atanan İHA'lar hazır duruma alındı.`)
     } else {
-      await axios.patch(
+      const { data } = await axios.patch(
         `${props.api}/api/missions/${activeMission.value.id}/status`,
-        { status: nextStatus },
-        requestConfig()
+        { status: nextStatus, ...(overrideWeather && { overrideWeather: true }) },
+        { ...requestConfig(), timeout: 9000 }
       )
-      setFeedback('success', `Görev #${activeMission.value.id} durumu '${statusText[nextStatus] || nextStatus}' olarak güncellendi.`)
+      const note = data.weatherOverridden ? ' Hava engeli yetkili onayıyla aşıldı ve uyarı kaydedildi.'
+        : data.preflight?.weatherStatus === 'weather_unavailable' ? ' Hava verisi alınamadı. Koşulları sahada kontrol edin.' : ''
+      setFeedback('success', `Görev #${data.id} durumu '${statusText[nextStatus] || nextStatus}' olarak güncellendi.${note}`)
     }
     emit('refresh-all')
     await Promise.all([
@@ -183,6 +240,10 @@ async function updateStatus(nextStatus) {
       historyScope.value === 'all' ? fetchGlobalHistory() : Promise.resolve()
     ])
   } catch (err) {
+    if (err.response?.data?.preflight && Number(props.selectedMissionId) === Number(missionId)) {
+      preflight.value = err.response.data.preflight
+      emit('refresh-all')
+    }
     setFeedback('error', err.response?.data?.error || 'Görev durumu güncellenemedi.')
   } finally {
     actionBusy.value = false
@@ -206,6 +267,7 @@ watch(
 watch(
   () => props.selectedMissionId,
   (id) => {
+    details.value = null
     if (id) fetchMissionDetails(id)
   },
   { immediate: true }
@@ -221,16 +283,40 @@ watch(
   { immediate: true }
 )
 
+watch(
+  () => [props.selectedMissionId, activeMission.value?.status, activeMission.value?.drone_count,
+    details.value?.assignments?.map(d => d.drone_id).join(',')],
+  ([id, status]) => {
+    flightRequest?.abort()
+    preflight.value = null
+    preflightError.value = false
+    preflightBusy.value = false
+    if (id && (status === 'planned' || status === 'active')) refreshPreflight(id)
+  },
+  { immediate: true }
+)
+
+function confirmWeatherOverride() {
+  if (window.confirm('Hava koşulları uçuş sınırını aşıyor. Uyarı kaydına yetkili onayınız işlenecek. Görev başlatılsın mı?')) {
+    updateStatus('active', true)
+  }
+}
+
 watch(historyScope, (scope) => {
   if (scope === 'all') fetchGlobalHistory()
 })
 
+let flightTimer
 onMounted(() => {
-  if (props.selectedMissionId) {
-    fetchMissionDetails(props.selectedMissionId)
-  } else if (props.missions.length) {
-    emit('select-mission', props.missions[0].id)
-  }
+  flightTimer = setInterval(() => {
+    const status = activeMission.value?.status
+    if (props.selectedMissionId && (status === 'planned' || status === 'active') &&
+        !preflightBusy.value && !actionBusy.value) refreshPreflight()
+  }, 5 * 60 * 1000)
+})
+onUnmounted(() => {
+  clearInterval(flightTimer)
+  flightRequest?.abort()
 })
 </script>
 
@@ -386,6 +472,36 @@ onMounted(() => {
               <div class="kv-item"><span>Tamamlanma</span><strong>{{ formatTime(activeMission.completed_at) }}</strong></div>
             </div>
 
+            <section v-if="activeMission.status === 'planned' || activeMission.status === 'active'" class="sub-card preflight" aria-live="polite">
+              <div class="subhead-row">
+                <strong>{{ activeMission.status === 'active' ? 'Aktif görev bölge havası' : 'Uçuş öncesi hava kontrolü' }}</strong>
+                <button type="button" class="ghost-button" :disabled="preflightBusy || actionBusy" @click="refreshPreflight()">Yenile</button>
+              </div>
+              <p v-if="preflightBusy">Hava koşulları kontrol ediliyor…</p>
+              <p v-else-if="preflightError">Kontrol yüklenemedi. {{ activeMission.status === 'planned' ? 'Başlatma sırasında tekrar değerlendirilecek.' : 'Tekrar deneyin.' }}</p>
+              <template v-else-if="preflight">
+                <p class="muted-note">
+                  {{ preflight.point.source === 'waypoint' ? 'İlk rota noktası' : 'Manisa (varsayılan)' }}
+                  · {{ preflight.point.latitude }}, {{ preflight.point.longitude }} · Hedef {{ preflight.point.targetAltitudeM }} m
+                </p>
+                <p v-if="preflight.weather">
+                  {{ preflight.weather.windHeightM }} m seviyesinde rüzgâr {{ preflight.weather.windSpeedKmh }} km/sa
+                  · Yağış {{ preflight.weather.precipitationMm }} mm · {{ preflight.weather.condition }}
+                  · {{ formatTime(preflight.weather.observedAt) }}
+                </p>
+                <p v-else>Hava verisine ulaşılamıyor. Kalkış öncesinde koşulları yerinde kontrol edin.</p>
+                <p v-if="activeMission.status === 'active' && preflight.decision === 'no_go'" class="feedback-banner error">
+                  Aktif görev bölgesinde hava koşulları uçuş sınırını aşıyor. Görevi sonlandırmayı veya iptal etmeyi değerlendirin.
+                </p>
+                <p v-if="!preflight.vehicles.length" class="muted-note">Araç bazlı karar için göreve İHA atayın.</p>
+                <div v-for="vehicle in preflight.vehicles" :key="vehicle.droneId" class="flight-check" :class="vehicle.decision">
+                  <strong>{{ vehicle.serialNumber }} · {{ vehicle.model }} · Pil %{{ vehicle.batteryPercent }}</strong>
+                  <b>{{ decisionText[vehicle.decision] }}</b>
+                  <ul><li v-for="reason in vehicle.reasons" :key="reason">{{ reason }}</li></ul>
+                </div>
+              </template>
+            </section>
+
             <div class="action-bar">
               <template v-if="canWrite">
                 <button
@@ -397,6 +513,9 @@ onMounted(() => {
                 >
                   ▶ Görevi başlat (Aktif)
                 </button>
+                <button v-if="activeMission.status === 'planned' && preflight?.decision === 'no_go'"
+                  type="button" class="ghost-button danger" :disabled="actionBusy || preflightBusy"
+                  @click="confirmWeatherOverride">Hava engelini onayla ve başlat</button>
                 <button
                   v-if="activeMission.status === 'active'"
                   type="button"
@@ -436,8 +555,8 @@ onMounted(() => {
                   <select id="assign-drone-select" v-model="assignDroneId" required>
                     <option disabled value="">İHA seçin</option>
                     <option v-for="drone in drones" :key="drone.id" :value="String(drone.id)">
-                      {{ drone.name }} ({{ drone.serial_number }}) · {{ statusText[drone.status] || drone.status }} · %{{ drone.battery_percent }}
-                      {{ drone.available ? '✓ Uygun' : '— Uygun değil' }}
+                      {{ drone.name }} ({{ drone.serial_number }} · {{ drone.model }}) · {{ statusText[drone.status] || drone.status }} · %{{ drone.battery_percent }}
+                      {{ drone.available ? '✓ Uygun' : '— Uygun değil' }}{{ candidateWeatherDecision(drone) ? ` · ${shortDecision[candidateWeatherDecision(drone)]}` : '' }}
                     </option>
                   </select>
                 </div>
@@ -564,3 +683,14 @@ onMounted(() => {
     <RunObservations v-if="selectedMissionId" :api="api" :api-key="apiKey" :mission-id="selectedMissionId" />
   </div>
 </template>
+
+<style scoped>
+.preflight { display: grid; gap: .7rem; }
+.preflight p, .flight-check ul { margin: 0; }
+.flight-check { display: grid; gap: .35rem; border-left: 3px solid var(--signal); padding: .4rem .85rem; }
+.flight-check b { color: var(--signal); }
+.flight-check ul { padding-inline-start: 1.2rem; font-size: .9rem; }
+.flight-check.go { --signal: #56d6b2; }
+.flight-check.caution { --signal: #f7c66b; }
+.flight-check.no_go { --signal: #ff8a8a; }
+</style>

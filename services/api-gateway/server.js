@@ -4,7 +4,6 @@ const cors = require("cors");
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 const path = require("path");
-const { createWeatherService } = require("../weather-service/current-weather");
 const { createSystemStatusChecker } = require("./system-status");
 const { timingSafeEqual } = require("crypto");
 
@@ -79,9 +78,13 @@ async function forwardMissionRequest(req, res) {
   }
   try {
     const hasBody = req.method !== "GET" && req.method !== "HEAD" && req.body !== undefined;
+    const headers = hasBody ? { "Content-Type": "application/json" } : {};
+    if (req.method === "PATCH" && req.body?.overrideWeather === true) {
+      headers["x-api-key"] = req.get("x-api-key");
+    }
     const response = await fetch(missionService + req.originalUrl.slice("/api".length), {
       method: req.method,
-      headers: hasBody ? { "Content-Type": "application/json" } : undefined,
+      headers,
       body: hasBody ? JSON.stringify(req.body) : undefined,
       redirect: "error",
       signal: AbortSignal.timeout(8000)
@@ -96,18 +99,11 @@ async function forwardMissionRequest(req, res) {
 }
 
 const canRead = requireRole("viewer", "operator", "admin");
-const currentWeather = createWeatherService();
-app.get("/api/weather", canRead, async (req, res) => {
-  try {
-    res.json(await currentWeather());
-  } catch {
-    res.status(503).json({ error: "Hava durumu verisine şu anda ulaşılamıyor." });
-  }
-});
+app.get("/api/weather", canRead, forwardMissionRequest);
 
 const canWrite = requireRole("operator", "admin");
 app.get(["/api/fleet", "/api/fleet/:id/telemetry", "/api/missions", "/api/alerts",
-  "/api/missions/:id/history", "/api/missions/:id/details", "/api/missions/:id/observations", "/api/missions/:id/sitl-grid", "/api/mission-status-history"], canRead, forwardMissionRequest);
+  "/api/missions/:id/preflight", "/api/missions/:id/history", "/api/missions/:id/details", "/api/missions/:id/observations", "/api/missions/:id/sitl-grid", "/api/mission-status-history"], canRead, forwardMissionRequest);
 app.get("/api/operators", canWrite, forwardMissionRequest);
 app.get("/api/session", canRead, (req, res) => res.json({ role: req.role }));
 const systemStatus = createSystemStatusChecker({ missionService, telemetryClient });

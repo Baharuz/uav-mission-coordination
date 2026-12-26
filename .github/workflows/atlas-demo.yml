@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           (cd frontend && npm ci && npm run build)
-          (cd services/api-gateway && npm ci && npm run build)
+          (cd services/api-gateway && npm ci && npm run build && npm test)
           (cd services/mission-service && npm ci && npm test)
           (cd services/telemetry-service && npm ci)
           python -m pip install -r services/fleet-soap/requirements.txt
@@ -80,7 +80,8 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/atlas-ci
           logs=/tmp/atlas-ci
-          (cd services/mission-service && npm start) >"$logs/mission.log" 2>&1 &
+          # Keep the lifecycle test independent of live weather at the test coordinates.
+          (cd services/mission-service && node --require ../../scripts/fixtures/preflight-weather.cjs --env-file-if-exists=.env server.js) >"$logs/mission.log" 2>&1 &
           (cd services/telemetry-service && npm start) >"$logs/telemetry.log" 2>&1 &
           (cd services/api-gateway && npm start) >"$logs/gateway.log" 2>&1 &
           (cd frontend && npm run preview -- --host 127.0.0.1 --port 5173 --strictPort) >"$logs/frontend.log" 2>&1 &

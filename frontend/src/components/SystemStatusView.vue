@@ -20,7 +20,7 @@ const componentStatusMap = computed(() => {
   return map
 })
 
-const summary = computed(() => report.value?.summary || { total: 6, online: 0, degraded: 0, offline: 0 })
+const summary = computed(() => report.value?.summary || { total: '…', online: 0, degraded: 0, offline: 0 })
 
 function nodeStatus(componentId) {
   return componentStatusMap.value.get(componentId) || 'offline'
@@ -85,7 +85,7 @@ onMounted(() => {
       <article class="metric alert-metric">
         <div class="metric-label">ÇEVRİMDIŞI <span>○</span></div>
         <strong>{{ summary.offline }}</strong>
-        <p>Başlatılmamış isteğe bağlı servis</p>
+        <p>Yanıt alınamayan bileşen</p>
       </article>
     </section>
 

@@ -16,6 +16,7 @@ const runObservations = new RunObservations(pool);
 const app = express();
 app.use(express.json());
 
+app.get('/weather', async (req, res) => res.json(await missions.weatherOverview(req.query)));
 app.get('/missions', async (req, res) => res.json(await missions.list()));
 app.post('/missions', async (req, res) => {
   const mission = await missions.create(req.body);
@@ -25,8 +26,27 @@ app.post('/missions/:id/assign', async (req, res) => {
   await missions.assign(req.params.id, req.body);
   res.sendStatus(204);
 });
+app.get('/missions/:id/preflight', async (req, res) => {
+  res.json(await missions.preflight(req.params.id));
+});
+
+async function verifiedOverrideRole(apiKey) {
+  if (!apiKey) return null;
+  try {
+    const gateway = process.env.API_GATEWAY_URL || 'http://127.0.0.1:3000';
+    const response = await fetch(new URL('/api/session', gateway), {
+      headers: { 'x-api-key': apiKey }, redirect: 'error', signal: AbortSignal.timeout(1200)
+    });
+    return response.ok ? (await response.json()).role : null;
+  } catch {
+    return null;
+  }
+}
+
 app.patch('/missions/:id/status', async (req, res) => {
-  res.json(await missions.changeStatus(req.params.id, req.body?.status));
+  const overrideWeather = req.body?.overrideWeather;
+  const role = overrideWeather === true ? await verifiedOverrideRole(req.get('x-api-key')) : undefined;
+  res.json(await missions.changeStatus(req.params.id, req.body?.status, { overrideWeather, role }));
 });
 for (const [action, status] of [['complete', 'completed'], ['cancel', 'cancelled']]) {
   app.post(`/missions/:id/${action}`, async (req, res) => {
@@ -76,7 +96,10 @@ app.get('/users', async (req, res) => res.json(await dashboard.users()));
 
 app.use((error, req, res, next) => {
   if (error instanceof MissionError || error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
-    return res.status(error.status).json({ error: error instanceof MissionError ? error.message : 'Invalid JSON request' });
+    return res.status(error.status).json({
+      error: error instanceof MissionError ? error.message : 'Invalid JSON request',
+      ...(error.preflight && { preflight: error.preflight })
+    });
   }
   console.error('Mission Service request failed:', error.code || error.name);
   res.status(503).json({ error: 'Database unavailable' });

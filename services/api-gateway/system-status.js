@@ -1,4 +1,5 @@
 const net = require('node:net');
+const { probeOpenMeteo } = require('../weather-service/current-weather');
 
 const TIMEOUT = 1500;
 const SERVICE_LOOKUP = `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
@@ -15,7 +16,7 @@ async function probe(component, check) {
     ...(Array.isArray(result) ? { drones: result } : {}),
     status: online ? 'online' : 'offline',
     latencyMs: Date.now() - started,
-    detail: online ? component.success : 'Servis yoklaması başarısız'
+    detail: online ? component.success : (component.failure ?? 'Servis yoklaması başarısız')
   };
 }
 
@@ -46,6 +47,11 @@ function createSystemStatusChecker({ missionService, telemetryClient, env = proc
     [{ id: 'mission-service', name: 'Mission Service ve PostgreSQL', category: 'Uygulama', protocol: 'HTTP / PostgreSQL',
       endpoint: '/health', repoPath: 'services/mission-service', success: 'Veritabanı bağlantısı doğrulandı' },
     () => checkHttp(missionService + '/health', body => JSON.parse(body).status === 'ok')],
+    [{ id: 'open-meteo', name: 'Open-Meteo', category: 'Harici API', protocol: 'HTTPS / JSON',
+      endpoint: 'api.open-meteo.com/v1/forecast', repoPath: 'services/weather-service',
+      success: 'Hava kodu, yağış ve 10, 80, 120 m rüzgâr alanları doğrulandı.',
+      failure: 'Hava verisi doğrulanamadı. Görev kontrolü weather_unavailable uyarısıyla devam eder.' },
+    () => probeOpenMeteo(TIMEOUT)],
     [{ id: 'grpc-telemetry', name: 'Telemetri Servisi', category: 'Uygulama', protocol: 'gRPC / Protobuf',
       endpoint: 'TelemetryService.GetDrones', repoPath: 'services/telemetry-service', success: 'GetDrones yanıtı alındı' },
     () => new Promise((resolve, reject) => {
@@ -73,6 +79,11 @@ function createSystemStatusChecker({ missionService, telemetryClient, env = proc
     ['rabbitmq-telemetry', 'RabbitMQ → Camel → Telemetri', [
       ['rabbitmq', 'AMQP'], ['soap-wsdl', 'Camel'], ['grpc-telemetry', 'gRPC']
     ]],
+    ['mission-preflight', 'Görev → Open-Meteo → Pre-Flight', [
+      ['api-gateway', 'GET /api/missions/:id/preflight', 'Görev'],
+      ['open-meteo', 'HTTPS / JSON', 'Open-Meteo'],
+      ['mission-service', 'flight-envelope.js', 'Pre-Flight']
+    ], 'Yoklama servis erişimini ölçer. Görev başlatmaz. Hava verisi yoksa kontrol dikkat uyarısıyla sürer.'],
     ['uddi-discovery', 'UDDI → WSDL → SOAP', [
       ['uddi-registry', 'get_serviceDetail'], ['soap-wsdl', 'WSDL / SOAP']
     ]]
@@ -82,18 +93,18 @@ function createSystemStatusChecker({ missionService, telemetryClient, env = proc
     const components = await Promise.all(definitions.map(([component, check]) => probe(component, check)));
     const status = new Map(components.map(component => [component.id, component.status]));
     const online = components.filter(component => component.status === 'online').length;
-    const flows = flowDefinitions.map(([id, title, nodes]) => {
+    const flows = flowDefinitions.map(([id, title, nodes, description]) => {
       const available = nodes.filter(([componentId]) => status.get(componentId) === 'online').length;
       return {
         id, title, subtitle: 'Bileşen erişilebilirliği',
         status: available === nodes.length ? 'online' : available ? 'degraded' : 'offline',
-        description: 'Durum, akıştaki servislerin yoklama sonuçlarına dayanır.',
-        steps: nodes.map(([componentId, protocol]) => ({ componentId, label: protocol, protocol }))
+        description: description ?? 'Durum, akıştaki servislerin yoklama sonuçlarına dayanır.',
+        steps: nodes.map(([componentId, protocol, label = protocol]) => ({ componentId, label, protocol }))
       };
     });
     const grpcDrones = components.find(component => component.id === 'grpc-telemetry')?.drones || [];
     return { checkedAt: new Date().toISOString(), role, grpcDrones, flows,
-      components: components.map(({ drones, success, ...component }) => component),
+      components: components.map(({ drones, success, failure, ...component }) => component),
       summary: { total: components.length, online, degraded: 0, offline: components.length - online } };
   };
 }
