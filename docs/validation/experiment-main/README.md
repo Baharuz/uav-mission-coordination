@@ -1,8 +1,8 @@
 # Ana deney sonuçları · Ara sonuç
 
-**44/240 geçerli koşu** · 11/60 eşleştirilmiş grup · 43.858 ölçüm satırı
+**56/240 geçerli koşu** · 14/60 eşleştirilmiş grup · 56.181 ölçüm satırı
 
-Denetlenen 46 denemede 44 başarı, 0 görev başarısızlığı ve 2 teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.
+Denetlenen 60 denemede 56 başarı, 0 görev başarısızlığı ve 4 teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.
 
 Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden hesaplandı. Örnek sayıları ve karekök ortalama kare hataları araç sonuçlarıyla karşılaştırıldı.
 
@@ -21,6 +21,9 @@ Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden 
 | open | easy | 109 | 4/4 | 4 | 0 | [open-easy-109](open-easy-109.tar.gz) |
 | open | easy | 110 | 4/4 | 4 | 0 | [open-easy-110](open-easy-110.tar.gz) |
 | open | medium | 101 | 4/4 | 4 | 0 | [open-medium-101](open-medium-101.tar.gz) |
+| open | medium | 102 | 4/4 | 4 | 0 | [open-medium-102](open-medium-102.tar.gz) |
+| open | medium | 103 | 4/4 | 4 | 0 | [open-medium-103](open-medium-103.tar.gz) |
+| open | medium | 104 | 4/4 | 4 | 0 | [open-medium-104](open-medium-104.tar.gz) |
 
 ## Ham veriyi doğrulama
 
