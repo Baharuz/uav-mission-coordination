@@ -377,7 +377,7 @@ onMounted(() => {
                   <small>{{ chartPoints.length }} örnek</small>
                 </div>
                 <svg class="sparkline" viewBox="0 0 320 76" preserveAspectRatio="none" aria-label="İrtifa grafiği">
-                  <polyline :points="altitudePath" fill="none" stroke="#5de2cb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <polyline :points="altitudePath" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </div>
               <div class="sub-card">
@@ -386,7 +386,7 @@ onMounted(() => {
                   <small>0–100%</small>
                 </div>
                 <svg class="sparkline" viewBox="0 0 320 76" preserveAspectRatio="none" aria-label="Batarya grafiği">
-                  <polyline :points="batteryPath" fill="none" stroke="#f0b77b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <polyline :points="batteryPath" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </div>
             </div>

@@ -685,12 +685,19 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.preflight { display: grid; gap: .7rem; }
+.preflight { display: grid; gap: 0.75rem; }
 .preflight p, .flight-check ul { margin: 0; }
-.flight-check { display: grid; gap: .35rem; border-left: 3px solid var(--signal); padding: .4rem .85rem; }
-.flight-check b { color: var(--signal); }
-.flight-check ul { padding-inline-start: 1.2rem; font-size: .9rem; }
-.flight-check.go { --signal: #56d6b2; }
-.flight-check.caution { --signal: #f7c66b; }
-.flight-check.no_go { --signal: #ff8a8a; }
+.flight-check {
+  display: grid;
+  gap: 0.35rem;
+  border-left: 3px solid var(--signal);
+  background: rgba(15, 26, 44, 0.7);
+  border-radius: 0 9px 9px 0;
+  padding: 0.65rem 0.95rem;
+}
+.flight-check b { color: var(--signal); font-size: 12.5px; }
+.flight-check ul { padding-inline-start: 1.2rem; font-size: 12px; color: var(--text-secondary); }
+.flight-check.go { --signal: #34d399; }
+.flight-check.caution { --signal: #fbbf24; }
+.flight-check.no_go { --signal: #fb7185; }
 </style>
