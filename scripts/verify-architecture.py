@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Check the six-layer demo against a seeded, disposable database and RabbitMQ vhost."""
+"""Use --presentation on a live demo. The default test writes to a disposable DB and broker."""
 
+from argparse import ArgumentParser
 from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal, ROUND_HALF_UP
@@ -85,8 +86,9 @@ def soap(path, content, expected=200, key=VIEWER):
     return XML.fromstring(body)
 
 
-def assert_fleet_consistency():
-    rest = api("/fleet")
+def assert_fleet_consistency(rest=None):
+    if rest is None:
+        rest = api("/fleet")
     soap_response = soap("/soap/fleet", f'<GetFleet xmlns="{FLEET}"/>')
     soap_rows = [
         {field.attrib["name"]: None if field.attrib.get("null") == "true" else (field.text or "")
@@ -115,6 +117,52 @@ def assert_fleet_consistency():
     api("/drones/2147483647", expected=404)
     api("/drones/1", key="", expected=401)
     return len(rest)
+
+
+def check_interfaces():
+    status, contract = request(CAMEL + "/soap/fleet.wsdl")
+    assert status == 200
+    wsdl = XML.fromstring(contract)
+    assert wsdl.tag == "{http://schemas.xmlsoap.org/wsdl/}definitions"
+    discovery = soap("/uddi/inquiry", f'<get_serviceDetail xmlns="{UDDI}">'
+                     '<serviceKey>uddi:uav.example.test:fleet</serviceKey></get_serviceDetail>')
+    assert discovery.find(f".//{{{UDDI}}}accessPoint").text == CAMEL + "/soap/fleet.wsdl"
+    fault = soap("/soap/fleet", f'<GetFleet xmlns="{FLEET}"/>', 401, key="invalid")
+    assert fault.find(f".//{{{SOAP}}}Fault") is not None
+    print("WSDL, UDDI service lookup and SOAP fault: OK")
+
+
+def presentation():
+    check_interfaces()
+    # Retry a full comparison only if the telemetry timestamps have advanced.
+    def timestamps(rows):
+        return {row["id"]: row.get("last_seen") for row in rows}
+
+    for attempt in range(5):
+        before = api("/fleet")
+        try:
+            count = assert_fleet_consistency(before)
+            break
+        except AssertionError:
+            if attempt == 4 or timestamps(before) == timestamps(api("/fleet")):
+                raise
+            sleep(0.1)
+    if not count:
+        raise RuntimeError("No drones in the demo fleet")
+    print(f"SOAP GetFleet, REST and gRPC GetDrones / GetDroneById: {count} drones match")
+    print("Live weather and mission preflight")
+    weather = api("/weather")
+    wind = weather["windSpeedsKmh"]
+    assert all(isinstance(wind[str(h)], (int, float)) and wind[str(h)] >= 0 for h in (10, 80, 120))
+    assert [r["windHeightM"] for r in weather["flightOutlook"]] == [10, 80, 120]
+    print("Open-Meteo:", weather["location"], weather["observedAt"], weather["temperatureC"], "°C",
+          "wind (km/h)", wind)
+    missions = api("/missions")
+    if missions:
+        sample = next((row for row in missions if row["status"] == "planned"), missions[0])
+        check = api(f"/missions/{sample['id']}/preflight")
+        assert check["weatherStatus"] == "available", "Mission weather unavailable"
+        print("Preflight:", sample["id"], check["decision"], "HTTP 200")
 
 
 def main():
@@ -169,17 +217,8 @@ def main():
     print("Mission lifecycle, permissions, concurrent activation and trigger history: OK")
 
     try:
-        status, contract = request(CAMEL + "/soap/fleet.wsdl")
-        assert status == 200
-        wsdl = XML.fromstring(contract)
-        assert wsdl.tag == "{http://schemas.xmlsoap.org/wsdl/}definitions"
-        discovery = soap("/uddi/inquiry", f'<get_serviceDetail xmlns="{UDDI}">'
-                         '<serviceKey>uddi:uav.example.test:fleet</serviceKey></get_serviceDetail>')
-        assert discovery.find(f".//{{{UDDI}}}accessPoint").text == CAMEL + "/soap/fleet.wsdl"
+        check_interfaces()
         count = assert_fleet_consistency()
-        fault = soap("/soap/fleet", f'<GetFleet xmlns="{FLEET}"/>', 401, key="invalid")
-        assert fault.find(f".//{{{SOAP}}}Fault") is not None
-        print("WSDL, UDDI service lookup, SOAP/REST response and SOAP fault: OK")
 
         reading = {"id": drone_id, "battery": 73, "altitude": 123}
         publish(reading)
@@ -214,4 +253,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--presentation", action="store_true",
+                        help="Read-only service checks with live weather, no mission or queue writes.")
+    if parser.parse_args().presentation:
+        presentation()
+    else:
+        main()

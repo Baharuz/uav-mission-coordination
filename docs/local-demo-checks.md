@@ -1,5 +1,14 @@
 # ATLAS local demo checks
 
+**For an existing presentation database**, run `./scripts/check-presentation.sh`
+after startup. This checks ATLAS, both WSDLs, SOAP calls and faults, UDDI,
+the gRPC fleet, the Open-Meteo response and the schema used by Mission Service.
+It reads local service configuration without printing credentials. Its database
+constraint probes run in a transaction that rolls back. PostgreSQL identity
+sequences can advance. The weather check needs internet access.
+
+## Full integration test (disposable data only)
+
 Use a disposable seeded PostgreSQL database and isolated RabbitMQ broker/vhost, not production data. Node 22.18+ or 24.12+, Python 3, Java 21, Maven and RabbitMQ Management are required. See the [main README](../README.md) and [architecture guide](architecture.md) for setup and migrations (this branch uses 007 for mission history, 008 for PX4, and 009 for optional worker event IDs). Do not apply migrations from a different branch.
 
 From the repository root:

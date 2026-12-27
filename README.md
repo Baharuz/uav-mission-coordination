@@ -106,7 +106,7 @@ Camel ESB listens on 8081 (`SOAP_PORT`); the separate [Python Fleet SOAP](servic
 ## Delivery scope and verification
 
 The original course schema has 9 tables. ATLAS uses 10 including mission
-handoff history. The full SITL installation has 16 including the grid, cell
+handoff history. The presentation grid adds two tables (12 total). The full SITL installation has 16 including the grid, cell
 authority, return command and landing outcomes. See the
 [ER diagrams and normalization](docs/database-design.md),
 [installation profiles](database/README.md#select-the-schema-before-starting-the-services),

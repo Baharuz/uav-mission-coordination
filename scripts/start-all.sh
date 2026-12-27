@@ -339,12 +339,25 @@ start_all() {
   check_prereqs
   ss -H -tln >/dev/null || { err "Yerel portlar kontrol edilemedi."; return 1; }
 
-  local atlas_port=""
+  local atlas_port="" reuse_frontend=0
   if is_pid_running atlas-frontend && [[ -f "$STATE_DIR/atlas-port" ]]; then
     local saved_port
     saved_port="$(cat "$STATE_DIR/atlas-port")"
     if tcp_listening "$saved_port"; then
       atlas_port="$saved_port"
+      reuse_frontend=1
+    fi
+  fi
+  # A second terminal may see the ports but not the original PID namespace.
+  # Reuse only the local production build. Never adopt or stop a foreign PID.
+  if [[ -z "$atlas_port" && -f "$STATE_DIR/atlas-port" && -f "$PROJECT_DIR/frontend/dist/index.html" ]]; then
+    local previous_port
+    previous_port="${ATLAS_PORT:-$(cat "$STATE_DIR/atlas-port")}"
+    if tcp_listening "$previous_port" && tcp_listening 3000 &&
+       curl -fsS --max-time 3 "http://localhost:$previous_port/" | cmp -s - "$PROJECT_DIR/frontend/dist/index.html"; then
+      atlas_port="$previous_port"
+      reuse_frontend=1
+      echo "$atlas_port" > "$STATE_DIR/atlas-port"
     fi
   fi
   if [[ -z "$atlas_port" ]]; then
@@ -448,7 +461,7 @@ start_all() {
   fi
 
   # 8. ATLAS Frontend (5173 veya 5174)
-  if is_pid_running atlas-frontend && tcp_listening "$atlas_port"; then
+  if (( reuse_frontend )); then
     ok "ATLAS arayüzü zaten çalışıyor (http://localhost:${atlas_port})"
   else
     log "ATLAS arayüzü başlatılıyor (http://localhost:${atlas_port})..."

@@ -6,6 +6,7 @@
 | --- | ---: | --- |
 | Ders teslimi (`delivery`) | 9 | 001–004, 007–009 |
 | ATLAS paneli (`atlas`) | 10 | Ders teslimi + 011, 013, 015 |
+| Panel ve hücre planı (`grid`) | 12 | ATLAS + 010, 012 |
 | ATLAS ve SITL (`sitl`) | 16 | 001–004, 007–016, numara sırasıyla |
 
 005 performans deneyi, 006 bütünlük testidir. Kurulum sırasında ikisini de atlayın.
@@ -129,7 +130,8 @@ erDiagram
 
 Bu diyagramda `missions`, `drones` ve `mission_assignments` ilk diyagramdaki
 tablolardır. ATLAS yalnızca görev devri geçmişini ekler. Altı `sitl_` tablosu
-simülasyon kurulumuna aittir. Diyagramlar birlikte 16 tabloyu ve 21 yabancı
+simülasyon kurulumuna aittir. Sunumdaki `grid` profili bunlardan yalnızca
+`sitl_mission_runs` ve `sitl_mission_cells` tablolarını kullanır. Diyagramlar birlikte 16 tabloyu ve 21 yabancı
 anahtar ilişkisini gösterir.
 
 ```mermaid
@@ -315,6 +317,7 @@ için indeksler ve tekrar üretilebilir planlar
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ders teslimi (9) | 9 | 11 | 22 | 5 | 43 | 6 | 2 | 3 | 2 | 20 |
 | ATLAS (10) | 10 | 14 | 30 | 5 | 51 | 6 | 2 | 3 | 2 | 22 |
+| Hücre planı (12) | 12 | 16 | 37 | 6 | 63 | 6 | 2 | 3 | 2 | 26 |
 | SITL (16) | 16 | 21 | 45 | 6 | 92 | 6 | 2 | 5 | 2 | 30 |
 
 Sayımda birleşik anahtar tek kısıttır. İndeks sayısına PK ve UNIQUE için
@@ -329,13 +332,13 @@ boş olabilir. Aynı UUID ile ikinci bir kayıt eklenemez.
 
 SITL’deki iki ek fonksiyon hücre yetkisini bırakır ve devralır. Altı görünüm,
 `assign_drone` ve `complete_mission` prosedürleri ile görev durumu geçmişinin
-iki tetikleyicisi üç kurulumda da vardır.
+iki tetikleyicisi dört kurulumda da vardır.
 
 ### İndeks, prosedür ve işlem örneği
 
 Geri yüklenmiş ATLAS veritabanında 100.000 ek telemetri ve 20.000 ek uyarı
 satırıyla ölçüm yapıldı. Son 20 kaydı getiren sorgu `telemetry_drone_time_idx`
-ile 0,020 ms, indeks kullanımı kapatıldığında 3,898 ms sürdü. Açık uyarı
+ile 0,019 ms, indeks kullanımı kapatıldığında 4,815 ms sürdü. Açık uyarı
 sorgusu `alerts_open_idx` indeksini kullandı. Süreler bu koşuya aittir.
 [Performans deneyi](../database/005_performance_demo.sql) örnek satırları
 `ROLLBACK` ile geri alır.
@@ -349,13 +352,13 @@ görev tamamlanır. Başlangıç kaydıyla birlikte üç geçmiş satırı kalı
 
 ## Yedekleme ve geri yükleme
 
-[Doğrulama betiği](../scripts/verify-database-profiles.py) üç ayrı kaynak
+[Doğrulama betiği](../scripts/verify-database-profiles.py) dört ayrı kaynak
 oluşturur. Her birini `pg_dump -Fc` ile yedekleyip yeni, boş bir hedefe
 `pg_restore --single-transaction --exit-on-error` ile yükler. Şema ve
 yetkiler, her tablonun satır sayısı ve sıralanmış satırların SHA-256 özeti,
 ayrıca dizilerin değeri ve kullanım durumu karşılaştırılır. Geri yüklenen
 veritabanında işlem, prosedür, geçmiş ve indeks deneyleri tekrar çalıştırılır.
 
-[Üç kurulumun PostgreSQL 16.16 çıktısı](validation/postgresql-profiles.txt)
+[Dört kurulumun PostgreSQL 16.16 çıktısı](validation/postgresql-profiles.txt)
 · [İlk teslimin katalog kaydı](validation/postgresql-design-9.txt)
 · [Çalıştırma komutları](../database/README.md#backup-and-restore-verification)

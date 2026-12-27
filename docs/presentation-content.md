@@ -29,7 +29,7 @@ Panel filo, görev ve açık uyarıları veritabanı view'larından alır.
 
 **Slayt metni:** Dokuz temel tablo rol, kullanıcı, İHA, görev, atama, rota,
 telemetri, uyarı ve durum geçmişini tutar. ATLAS onuncu tabloyla her devir
-denemesini saklar. SITL altı tablo daha ekler. Bunlar uçuş, hücre, yetki,
+denemesini saklar. Sunumda hücre planlamasıyla 12 tablo vardır. Tam SITL kurulumu panelin on tablosuna altı tablo ekler. Bunlar uçuş, hücre, yetki,
 yetki olayı, ortak dönüş komutu ve araç başına dönüş sonucudur.
 
 **Görsel:** [İki ER diyagramını](database-design.md) art arda gösterin.
@@ -40,7 +40,7 @@ devredildiğini ve sonucun nasıl kaydedildiğini takip edin.
 
 **Slayt metni:** Rol adı `users` içinde tekrarlanmaz; çoktan çoğa atama
 ayrı tablodadır; görev özeti view ile hesaplanır. PostgreSQL 16.16 kontrolünde
-9 tabloluk sürümde 11, panelde 14, tüm SITL kurulumunda 21 yabancı anahtar
+9 tabloluk sürümde 11, panelde 14, hücre planıyla 16, tam SITL kurulumunda 21 yabancı anahtar
 doğrulandı. Hücre anahtarı görev, satır ve sütundan oluşur. Planlanan araç
 ile hücrenin güncel yetkilisi ayrı tablolarda tutulur. Bir devirden sonra
 eski sürümle gelen istek olay geçmişine ret olarak yazılır.
@@ -86,8 +86,8 @@ kaydı bulunduğu iddia edilmemelidir.
 ## 8. Sorgu performansı
 
 **Slayt metni:** ATLAS’ın 10 tabloluk geri yüklenmiş örneğinde,
-100.000 ek telemetri kaydıyla son 20 ölçüm indeksli sorguda **0,020 ms**,
-sıralı taramada **3,898 ms** sürdü. Açık uyarılar için kısmi indeks kullanıldı.
+100.000 ek telemetri kaydıyla son 20 ölçüm indeksli sorguda **0,019 ms**,
+sıralı taramada **4,815 ms** sürdü. Açık uyarılar için kısmi indeks kullanıldı.
 
 **Ölçüm:** [ATLAS sorgu planı](validation/postgresql-profiles.txt).
 **Kanıt:** [`performance-results.md`](../database/performance-results.md),
@@ -106,7 +106,7 @@ beslenir. Mobil görünüm desteklenir.
 
 ## 10. Yedekleme ve sonuç
 
-**Slayt metni:** Üç kurulumun her biri ayrı bir arşivden boş veritabanına
+**Slayt metni:** Dört kurulumun her biri ayrı bir arşivden boş veritabanına
 geri yüklendi. Şema, yetkiler, satır özetleri ve diziler eşleşti. Tam kurulumda
 16 tablo, 16 PK, 21 FK, 6 görünüm, 2 prosedür, 5 fonksiyon, 2 tetikleyici ve
 30 indeks doğrulandı.

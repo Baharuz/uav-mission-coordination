@@ -32,6 +32,7 @@ connections. Configure distinct passwords and keep them outside Git.
 | --- | ---: | --- |
 | `delivery` | 9 | 001–004, 007–009 |
 | `atlas` | 10 | delivery, then 011, 013, 015 |
+| `grid` | 12 | atlas plus 010 and 012 (survey grid only) |
 | `sitl` | 16 | 001–004, 007–016 in ascending order |
 
 For the current ATLAS dashboard, continue after 009 with the following files.
@@ -43,7 +44,7 @@ psql -v ON_ERROR_STOP=1 -d uav_missions -f database/013_run_observations.sql
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/015_handoff_approval.sql
 ```
 
-For an existing ATLAS installation, add the optional SITL extensions in this order:
+For an existing ATLAS installation, apply 010 and 012 for the 12-table grid. Add 014 and 016 for the full 16-table SITL extension:
 
 ```sh
 psql -v ON_ERROR_STOP=1 -d uav_missions -f database/010_sitl_mission_grid.sql
@@ -70,7 +71,9 @@ One measured run is recorded in [`performance-results.md`](performance-results.m
 Integrity and rubric counts can be checked without retaining test data:
 
 ```sh
-# Choose delivery, atlas or sitl. The default is delivery.
+# Detect the installed profile, then check the exact set of tables and required columns.
+psql -X -v ON_ERROR_STOP=1 -d uav_missions -f database/006_design_checks.sql
+# To require a specific profile use delivery, atlas, grid or sitl.
 psql -v ON_ERROR_STOP=1 -v profile=atlas -d uav_missions -f database/006_design_checks.sql
 ```
 
@@ -86,8 +89,9 @@ CALL complete_mission(1);
 its audit trigger. For existing missions the migration stores a baseline of
 their current state. It records new missions and subsequent status changes
 in the mission transaction. The two application procedures remain part of
-the PostgreSQL boundary. The catalog check compares the public table names with the selected profile.
-It also checks for the mission frame and approval fields in the extended schemas.
+the PostgreSQL boundary. The catalog check compares public table names against the selected profile.
+It also checks the frame, uncertainty and approval fields in the extended schemas.
+An incomplete set of tables or an incompatible explicit profile fails the check.
 The two cell authority functions are included in the SITL function count.
 
 Set `DATABASE_URL` in the Mission Service and Telemetry Service environments.

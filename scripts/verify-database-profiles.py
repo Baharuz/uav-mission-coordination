@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 DELIVERY = [1, 2, 3, 4, 7, 8, 9]
 ATLAS = DELIVERY + [11, 13, 15]
-PROFILES = {"delivery": DELIVERY, "atlas": ATLAS, "sitl": sorted(ATLAS + [10, 12, 14, 16])}
+GRID = sorted(ATLAS + [10, 12])
+PROFILES = {"delivery": DELIVERY, "atlas": ATLAS, "grid": GRID, "sitl": sorted(GRID + [14, 16])}
 
 
 def run(*command):
@@ -47,7 +48,7 @@ def verify(profile, migrations, folder):
         path, = (ROOT / "database").glob(f"{n:03}_*.sql")
         sql(profile, "-f", path)
     if profile != "delivery":
-        sql(profile, "-v", f"sitl={int(profile == 'sitl')}",
+        sql(profile, "-v", f"grid={int(profile in ('grid', 'sitl'))}", "-v", f"sitl={int(profile == 'sitl')}",
             "-f", "database/examples/restore-extension-fixtures.sql")
 
     archive = folder / f"{profile}.dump"
@@ -70,10 +71,11 @@ def verify(profile, migrations, folder):
             raise RuntimeError("Unexpected authority event sequence")
         print("Restored authority events:", events.replace("\n", ", "))
 
-    # Also exercise the original invocation without -v on the delivery database.
-    options = [] if profile == "delivery" else ["-v", "profile=" + profile]
     for db in (profile, restored):
-        report = sql(db, *options, "-f", "database/006_design_checks.sql")
+        report = sql(db, "-f", "database/006_design_checks.sql")
+        explicit = sql(db, "-v", "profile=" + profile, "-f", "database/006_design_checks.sql")
+        if report != explicit:
+            raise RuntimeError(f"{db}: automatic and explicit profile disagree")
         if db == profile:
             print(report.strip())
         sql(db, "-f", "scripts/verify-mission-history.sql")
@@ -119,7 +121,7 @@ def main():
             sql("postgres", "-c", "CREATE ROLE uav_app LOGIN; CREATE ROLE uav_viewer LOGIN;")
             for profile, migrations in PROFILES.items():
                 verify(profile, migrations, folder)
-            print("\nPASS: delivery, atlas, sitl")
+            print("\nPASS: " + ", ".join(PROFILES))
         finally:
             run("pg_ctl", "-D", data, "-m", "fast", "-w", "stop")
 

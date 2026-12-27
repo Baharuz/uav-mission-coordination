@@ -2,7 +2,7 @@
 
 ## Güncel PostgreSQL kontrolleri
 
-[9, 10 ve 16 tablonun ayrı test sonuçları](postgresql-profiles.txt) ·
+[9, 10, 12 ve 16 tablonun ayrı test sonuçları](postgresql-profiles.txt) ·
 [İlişkiler ve tablo gerekçeleri](../database-design.md) ·
 [Kontrolü yeniden çalıştırma](../../database/README.md#backup-and-restore-verification)
 

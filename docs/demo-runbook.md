@@ -1,10 +1,10 @@
 # Sunum günü canlı demo akışı
 
-Bu akış Windows PowerShell içindir. Komutları depo kökünden çalıştırın.
+Kurulu Ubuntu sunum ortamında doğrudan [hızlı kontrole](#sunum-bilgisayarında-hızlı-kontrol-ubuntu) geçin. Manuel kurulum için Windows PowerShell komutlarını depo kökünden çalıştırın.
 Gerekenler: PostgreSQL, Node.js ve npm. Gizli şifre ve API anahtarlarını
 Git'e eklemeyin; `.env` zaten yok sayılır.
 
-## Bir kez kurulum
+## Bir kez kurulum (Windows PowerShell)
 
 1. PostgreSQL yöneticisi olarak `uav_missions` veritabanını oluşturun.
 2. Şema, mantık ve örnek veriyi sırayla yükleyin:
@@ -33,7 +33,8 @@ Git'e eklemeyin; `.env` zaten yok sayılır.
    komutunu bir kez çalıştırın. Ardından aynı yöneticiyle
    `database/008_px4_telemetry.sql` ve `database/009_telemetry_event_id.sql` dosyalarını uygulayın. Ana teslim şeması
    9 tablo içerir. Güncel panel için 011, 013 ve 015 dosyalarını da sırayla
-   uygulayın. Böylece görev devri geçmişiyle 10 tablo oluşur. SITL eklentilerini
+   uygulayın. Böylece görev devri geçmişiyle 10 tablo oluşur. Hücre planlaması için
+   010 ve 012 eklendiğinde sunumdaki 12 tabloluk `grid` kurulumu oluşur. SITL eklentilerini
    de gösterecekseniz [kurulum sırasını](../database/README.md#select-the-schema-before-starting-the-services)
    izleyerek 16 tabloya geçin.
 
@@ -45,7 +46,30 @@ Git'e eklemeyin; `.env` zaten yok sayılır.
    klasörlerinde ayrı ayrı `npm ci` çalıştırın. Telemetriyi gösterecekseniz
    `services/telemetry-service` için de aynı kurulumu yapın.
 
-## Sunumda başlatma
+## Sunum bilgisayarında hızlı kontrol (Ubuntu)
+
+Hazır ATLAS çalışma ortamında depo kökünden sırayla çalıştırın. Panel açıksa
+ilk satırı atlayın. Servislerin durumunu `./scripts/start-all.sh status --no-wait` ile
+görebilirsiniz.
+
+```bash
+./scripts/start-all.sh start --headless --no-wait
+./scripts/check-presentation.sh
+```
+
+Başlatıcı Gazebo'yu arka planda açar. Görüntülü Gazebo için ilk başlatmada
+`--headless` seçeneğini kaldırın. Panel adresini başlangıç çıktısından alın.
+Aktif bir görevi başlatmadan hava kartını ve sistem durumunu kontrol edin.
+SOAP ve gRPC kontrolleri filoyu okur. Open-Meteo canlı internet ister.
+Sunum sırasında tam `verify-architecture.py` testini çalıştırmayın.
+Varsayılan mod örnek görev oluşturur ve RabbitMQ'ya mesaj yollar.
+
+Son adım Mission Service'in `.env` dosyasındaki bağlantıyla şemayı otomatik tanır.
+Hücre planlama eklentili panelde `grid` ve 12 tablo beklenir. Dört hatalı veri
+denemesi işlem sonunda geri alınır. İşlem yeni görev veya telemetri oluşturmaz.
+Yerel ortamda PostgreSQL istemcisi PATH üzerinde yoksa betik taşınabilir istemciyi kullanır.
+
+## Bileşenleri ayrı başlatma (PowerShell)
 
 Her bileşeni ayrı bir PowerShell penceresinde başlatın:
 
@@ -80,10 +104,9 @@ kullanın. Bu işlem ayrı bir test kümesi oluşturur.
 ## Üç dakikalık gösterim
 
 1. Panelde dört özet kartını, görev listesini ve filo tablosunu gösterin.
-2. `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -v profile=atlas -f
+2. `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f
    database/006_design_checks.sql` çalıştırın. Varlık ve nesne sayılarıyla
-   dört geçersiz veri reddini gösterin. Ders tesliminde `profile=delivery`,
-   simülasyon kurulumunda `profile=sitl` seçin.
+   dört geçersiz veri reddini gösterin. Betik 9, 10, 12 ve 16 tabloyu otomatik tanır. Belirli bir şemayı zorunlu tutmak için `-v profile=grid` gibi bir değer ekleyin.
 3. `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f
    database/005_performance_demo.sql` çalıştırın. İndeks taraması ve
    karşılaştırma planındaki scan/buffer/süre alanlarını gösterin. Bu dosya

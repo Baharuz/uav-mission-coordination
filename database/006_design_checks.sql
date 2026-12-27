@@ -1,8 +1,15 @@
--- Default: delivery. Use -v profile=atlas or -v profile=sitl for the extensions.
+-- Detect the installed schema, or require delivery, atlas, grid or sitl via -v profile=...
 \set ON_ERROR_STOP on
 \if :{?profile}
 \else
-  \set profile delivery
+  -- Select the most advanced extension present, then check every expected name below.
+  SELECT CASE
+    WHEN to_regclass('public.sitl_cell_authority') IS NOT NULL
+      OR to_regclass('public.sitl_common_return_event') IS NOT NULL THEN 'sitl'
+    WHEN to_regclass('public.sitl_mission_runs') IS NOT NULL THEN 'grid'
+    WHEN to_regclass('public.mission_handoff_history') IS NOT NULL THEN 'atlas'
+    ELSE 'delivery'
+  END AS profile \gset
 \endif
 BEGIN;
 
@@ -19,10 +26,10 @@ DECLARE
                            'waypoints','telemetry','alerts','mission_status_history'];
   actual text[];
 BEGIN
-  IF profile NOT IN ('delivery','atlas','sitl') THEN
+  IF profile NOT IN ('delivery','atlas','grid','sitl') THEN
     RAISE EXCEPTION 'Unknown schema profile: %', profile;
   END IF;
-  IF profile IN ('atlas','sitl') THEN
+  IF profile IN ('atlas','grid','sitl') THEN
     expected := array_append(expected, 'mission_handoff_history');
     IF NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
                    AND table_name='mission_handoff_history' AND column_name='approved_at')
@@ -33,13 +40,16 @@ BEGIN
       RAISE EXCEPTION 'ATLAS requires migrations 011, 013 and 015';
     END IF;
   END IF;
-  IF profile = 'sitl' THEN
-    expected := expected || ARRAY['sitl_mission_runs','sitl_mission_cells','sitl_cell_authority',
-      'sitl_cell_authority_events','sitl_common_return_event','sitl_return_outcomes'];
+  IF profile IN ('grid','sitl') THEN
+    expected := expected || ARRAY['sitl_mission_runs','sitl_mission_cells'];
     IF NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
                    AND table_name='sitl_mission_runs' AND column_name='mission_frame_id') THEN
       RAISE EXCEPTION 'SITL requires migration 012';
     END IF;
+  END IF;
+  IF profile = 'sitl' THEN
+    expected := expected || ARRAY['sitl_cell_authority','sitl_cell_authority_events',
+                                  'sitl_common_return_event','sitl_return_outcomes'];
   END IF;
   SELECT array_agg(tablename::text ORDER BY tablename) INTO actual
   FROM pg_tables WHERE schemaname = 'public';

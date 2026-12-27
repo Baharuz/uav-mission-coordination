@@ -4,14 +4,14 @@ Isolated cluster, synthetic fixtures. Hashes compare source and target within th
 [delivery] migrations 001 002 003 004 007 008 009
 pg_dump -Fc / pg_restore --single-transaction --exit-on-error: PASS
 Schema, grants, table data and sequence states match.
-alerts: rows=1 SHA256=4e50b45d7bea69274af99e62452526d09f0427bab39acb7c680de89f7a7ca9f9
-drones: rows=3 SHA256=e1623272df87a3fe365742caa491a37e998f0d59071ddefc0e0345acca7cb4d8
-mission_assignments: rows=1 SHA256=24f2aa5babf44a488dfb0611142aff8c57f15b7062c94843d0212386149a6045
-mission_status_history: rows=1 SHA256=0e32f3c13f28c56ff56a250806c388a817e7b41254858f4170711b9c4cf775d6
-missions: rows=1 SHA256=082bc2a8ca6562790fb6963df6a06b27d71f9c082d01408ea0b0db5dc7668675
+alerts: rows=1 SHA256=a03002c9e9ca50031cb713b83bdf92da6a99b177327ea1659d704370b97189a9
+drones: rows=3 SHA256=3209461431df8b7cc76193470967c660cabaa99762281feadaf4540f77fa39ec
+mission_assignments: rows=1 SHA256=9d3dd2acbacd43dd5258731a1fbbcdf22b4db932c9a59c69915963e7bf7fc65b
+mission_status_history: rows=1 SHA256=3a5ecc7836999ced866c8c203fed7a4c4377f9cec91b02067f1a514c91117ef1
+missions: rows=1 SHA256=19e1b618bfb1963bdd1286e89e13e477db4c667615c528953d34e934b2ae80b1
 roles: rows=3 SHA256=e45db2d33358477c69f9cc11b4c84256e4522452f7011938f7ae558cedf0b3d9
-telemetry: rows=1 SHA256=77792d2b02762102a0cf4d07d2324f693628f4815ea8604e039914211f688e02
-users: rows=2 SHA256=4efbfdf35180271f24bb2e22fc378fd90a3221438ad8b609423d09d7ca233e20
+telemetry: rows=1 SHA256=8e13c2ed8f646573656d4578bb05b32132debc1d2ab4ea8502233f2fd02b10bf
+users: rows=2 SHA256=2509a76f0fe9527f05e01d47ea64acc106947b615f0e6143eea9e8aa74318ce7
 waypoints: rows=2 SHA256=38b2201da882191ae3e094c175a9fa18bdc9f456cf2bb2384b067296146c9325
 Public base tables for delivery
 9
@@ -29,25 +29,25 @@ COMMIT: committed assignment is visible.
 ROLLBACK: SQLSTATE 23514; mission, battery and newly inserted history were rolled back.
 PROCEDURE: mission completed, assigned drone idle, initial history entry and exactly two transitions.
 Restored benchmark: latest 20 telemetry rows, forced sequential comparison, open alerts
-->  Index Scan using telemetry_drone_time_idx on telemetry  (cost=0.42..1165.15 rows=967 width=21) (actual time=0.006..0.012 rows=20 loops=1)
-Execution Time: 0.019 ms
-->  Seq Scan on telemetry  (cost=0.00..2185.01 rows=967 width=21) (actual time=0.004..4.253 rows=1000 loops=1)
-Execution Time: 4.329 ms
+->  Index Scan using telemetry_drone_time_idx on telemetry  (cost=0.42..1159.22 rows=960 width=21) (actual time=0.008..0.015 rows=20 loops=1)
+Execution Time: 0.025 ms
+->  Seq Scan on telemetry  (cost=0.00..2185.01 rows=960 width=21) (actual time=0.003..4.164 rows=1000 loops=1)
+Execution Time: 4.265 ms
 ->  Index Scan using alerts_open_idx on alerts  (cost=0.14..555.14 rows=201 width=34) (actual time=0.003..0.008 rows=20 loops=1)
 Execution Time: 0.013 ms
 
 [atlas] migrations 001 002 003 004 007 008 009 011 013 015
 pg_dump -Fc / pg_restore --single-transaction --exit-on-error: PASS
 Schema, grants, table data and sequence states match.
-alerts: rows=1 SHA256=a22546241d98b209b17f50728a89b02aebbb09ebfe3654d52ed29dfdb1c7ce3f
-drones: rows=3 SHA256=1506b24a9b9dc9a1c97f98475f7f8a3a89f878fbb93d00ed07adf80f9656850b
-mission_assignments: rows=1 SHA256=d5d0bea3cdec7415676d01be9593792e741b24c90a2d49737a5ff452e002deb1
-mission_handoff_history: rows=2 SHA256=9dbed32273b66cee2c9fa8e0bf456eb81e22ce153b86f5e865c09e60d35bcf4b
-mission_status_history: rows=1 SHA256=2db077e82c50c3b4a7b1e5fad934ec83a31c510c33e412c922b4b772b22fb3cb
-missions: rows=1 SHA256=e5cc98d016fc36b89c2a9e060678fa86c659c2063a2a98bd416e50213718db41
+alerts: rows=1 SHA256=940c5ccb69d4090e7036c0a9d336a5124c45e0227e67abcaa630ef2119c0af22
+drones: rows=3 SHA256=bf4edb8281914f3f2e3c8700d06af5e44ab6adec84d6ef14cee6d85994721460
+mission_assignments: rows=1 SHA256=045ebf4e1e8b8f5462d0ce30ee9254fadfcc987f1321c8907caa8f8a1582e391
+mission_handoff_history: rows=2 SHA256=1d0cc72003795e0f58499c5be3b401a7eaeaed5288254b17433593893e692ecc
+mission_status_history: rows=1 SHA256=f79d78ac925f1b73c3cc0a1dc9f8c73afd6bb9f373e51475a098974dda7ef997
+missions: rows=1 SHA256=93c2a47821ccc8751951103c6faf9c4a1ff95fe08c1c39c571116f4aa312488a
 roles: rows=3 SHA256=e45db2d33358477c69f9cc11b4c84256e4522452f7011938f7ae558cedf0b3d9
-telemetry: rows=1 SHA256=e14fda86c9d6661adcda153e0c5163304bca41fddaaeaf5a09f3417f93861dba
-users: rows=2 SHA256=731855cc0b28c7c831526f8a0fbc985cc03322c36034b9dbdfb8cb86ecbc67c4
+telemetry: rows=1 SHA256=285e5f6f9d4816b65dbb47b012e4d6bcb993e204ff41bdb04877aeca45651d0a
+users: rows=2 SHA256=9fdb5fe004be7bd72c395f2c35823ee0b899aee42326d7bff5ba79a78a0368f7
 waypoints: rows=2 SHA256=38b2201da882191ae3e094c175a9fa18bdc9f456cf2bb2384b067296146c9325
 Public base tables for atlas
 10
@@ -65,31 +65,69 @@ COMMIT: committed assignment is visible.
 ROLLBACK: SQLSTATE 23514; mission, battery and newly inserted history were rolled back.
 PROCEDURE: mission completed, assigned drone idle, initial history entry and exactly two transitions.
 Restored benchmark: latest 20 telemetry rows, forced sequential comparison, open alerts
-->  Index Scan using telemetry_drone_time_idx on telemetry  (cost=0.42..1200.96 rows=1013 width=21) (actual time=0.006..0.013 rows=20 loops=1)
-Execution Time: 0.020 ms
-->  Seq Scan on telemetry  (cost=0.00..2185.01 rows=1013 width=21) (actual time=0.003..3.818 rows=1000 loops=1)
-Execution Time: 3.898 ms
-->  Index Scan using alerts_open_idx on alerts  (cost=0.14..555.14 rows=201 width=34) (actual time=0.004..0.009 rows=20 loops=1)
-Execution Time: 0.017 ms
+->  Index Scan using telemetry_drone_time_idx on telemetry  (cost=0.42..1175.88 rows=980 width=21) (actual time=0.006..0.012 rows=20 loops=1)
+Execution Time: 0.019 ms
+->  Seq Scan on telemetry  (cost=0.00..2185.01 rows=980 width=21) (actual time=0.003..4.720 rows=1000 loops=1)
+Execution Time: 4.815 ms
+->  Index Scan using alerts_open_idx on alerts  (cost=0.14..555.14 rows=201 width=34) (actual time=0.006..0.013 rows=20 loops=1)
+Execution Time: 0.024 ms
+
+[grid] migrations 001 002 003 004 007 008 009 010 011 012 013 015
+pg_dump -Fc / pg_restore --single-transaction --exit-on-error: PASS
+Schema, grants, table data and sequence states match.
+alerts: rows=1 SHA256=97abba3c632f5578bbdb9f06e0986615cf9a06b4b714e2290d5786fa7131a595
+drones: rows=3 SHA256=8cbc4c1b65e7ea4261dc24a938c7938639aef8b5f82119c744e8f8249794469f
+mission_assignments: rows=2 SHA256=f5a8190b9291c5f2b25eabb222d8aebcc26bb99e900a3db32d411963e45fe0df
+mission_handoff_history: rows=2 SHA256=bbdd3e8d6b9201bd215bfaefca08195ec3138bfb472b853f100eaf1867556f48
+mission_status_history: rows=2 SHA256=976884c2a69f7dad1c5eb0e7a6027e71e1a632a0ab1c8c8562b6880bf2b243c1
+missions: rows=1 SHA256=a05d8fd25283467404f3f87d955aeb5d647338a91851f6730e2e0a9716a9fa79
+roles: rows=3 SHA256=e45db2d33358477c69f9cc11b4c84256e4522452f7011938f7ae558cedf0b3d9
+sitl_mission_cells: rows=1 SHA256=0a4ef35e50749a2110d9cebcd6e4648f8df56e6a64b3b34ef512d0d02be7414f
+sitl_mission_runs: rows=2 SHA256=80f157e953eb50a5179d2eb0a563997780e33593ede4f004bdbca5a414304f68
+telemetry: rows=1 SHA256=d7d5f966ed2587fd64d7078b5f06e9f1c726d7c51968fa2216185c7083d38384
+users: rows=2 SHA256=a824f6ae24d68947bb834949aead5742d62a4bf51c7828193689dc7b7c6d58da
+waypoints: rows=2 SHA256=38b2201da882191ae3e094c175a9fa18bdc9f456cf2bb2384b067296146c9325
+Public base tables for grid
+12
+Constraint counts (NOT NULL is counted separately as a column property)
+CHECK | FOREIGN KEY | PRIMARY KEY | UNIQUE
+37|16|12|6
+NOT NULL
+63
+Application objects in public
+views | procedures | functions | triggers | indexes
+6|2|3|2|26
+Source and restored: catalog, CHECK, UNIQUE, FK, NOT NULL and status history PASS
+History permissions for uav_app (read, insert): t|f
+COMMIT: committed assignment is visible.
+ROLLBACK: SQLSTATE 23514; mission, battery and newly inserted history were rolled back.
+PROCEDURE: mission completed, assigned drone idle, initial history entry and exactly two transitions.
+Restored benchmark: latest 20 telemetry rows, forced sequential comparison, open alerts
+->  Index Scan using telemetry_drone_time_idx on telemetry  (cost=0.42..1231.86 rows=1050 width=21) (actual time=0.008..0.016 rows=20 loops=1)
+Execution Time: 0.025 ms
+->  Seq Scan on telemetry  (cost=0.00..2185.01 rows=1050 width=21) (actual time=0.003..4.814 rows=1000 loops=1)
+Execution Time: 4.947 ms
+->  Index Scan using alerts_open_idx on alerts  (cost=0.14..555.14 rows=201 width=34) (actual time=0.005..0.011 rows=20 loops=1)
+Execution Time: 0.021 ms
 
 [sitl] migrations 001 002 003 004 007 008 009 010 011 012 013 014 015 016
 pg_dump -Fc / pg_restore --single-transaction --exit-on-error: PASS
 Schema, grants, table data and sequence states match.
-alerts: rows=1 SHA256=adfdc653dea5c46d823ba9675967c166d13dfa378933bc924f430b3f4ecf5f6f
-drones: rows=3 SHA256=61acc3b0720953596f7fd6b2cce901de9b703e58b5d532a60c351c7c70669a3b
-mission_assignments: rows=2 SHA256=77c0a9148b974ae7ba4d120015d5be4ef9efd833adb1b1756758aefe16a958a8
-mission_handoff_history: rows=2 SHA256=6e43e9fbb764a2ffaced88702da681bdd537e6ae518a0312b937dfdda7052f75
-mission_status_history: rows=2 SHA256=bb818e9ea29f6e8abf8cdebb8ffb52f4ea4a334b8c9e946504b573f80d6b5bb1
-missions: rows=1 SHA256=022feecdba3bc4847772696c3cce9692e7691a22f663256081e6a708c33b61b8
+alerts: rows=1 SHA256=7eca413eb287d4754b7e61a836b432e9b55a550a85abdaef1c22417887f61494
+drones: rows=3 SHA256=7bd83b6e0b96a6552d8c2fc9a153f15e7f11b915bc981ebcb55b0cfe57e1f27b
+mission_assignments: rows=2 SHA256=fae7bfee56ed415ce2bcc5423a947700728b11e8ca97acef5bdd12b7f4d82da7
+mission_handoff_history: rows=2 SHA256=233e2e38a550082669eb730fe6b3d937e300c718a3835118da3f7f13c3ef8038
+mission_status_history: rows=2 SHA256=37988d02878c1a52d256e756230c5b175c1f5c854aeeb5d9c005ef90627d3eb9
+missions: rows=1 SHA256=091aa6629c259bc0ffd4767f9dc3af0f08d36685e8d517fef349eaae9baed0c3
 roles: rows=3 SHA256=e45db2d33358477c69f9cc11b4c84256e4522452f7011938f7ae558cedf0b3d9
-sitl_cell_authority: rows=1 SHA256=d85aa3e58e979c1b33deb220e1fa3b760a23f660b2760cfe96842413c81c3cc9
-sitl_cell_authority_events: rows=3 SHA256=2d2168c442b3f32d5fad22f80c8e6ebe5783bd8859f5a822922c0fdc8c19f546
-sitl_common_return_event: rows=1 SHA256=d46c8556dfc3a2fa14b3e7b00451ffe78249b77ca43e5c080977fcde501e70b9
+sitl_cell_authority: rows=1 SHA256=c35897fd94aa792c3e831faefda1664e917d4ce00e697649cc2b71b724dd9572
+sitl_cell_authority_events: rows=3 SHA256=fc0760b8c450a79e14e392dabd1fdd537f2ebb0c1da8e67c74b1dfe0a56f2b61
+sitl_common_return_event: rows=1 SHA256=e9dd8a0b6cfdf602753275cfc0a91b669afa98abcb52f9767e8c67e46ba21882
 sitl_mission_cells: rows=1 SHA256=0a4ef35e50749a2110d9cebcd6e4648f8df56e6a64b3b34ef512d0d02be7414f
-sitl_mission_runs: rows=2 SHA256=5e5125faef0ea5ddc0c9425d6dec771c8eeb977a5e0bb423300f88d1a389857c
-sitl_return_outcomes: rows=2 SHA256=de2089b5b5336576d0ef7b74e9410e15791ce7e32a440aba4c51141c4cf85853
-telemetry: rows=1 SHA256=8a5ed30bf466652a481cda1fc9ed3b180945f1ee60c6a26add734bb2d9ac3936
-users: rows=2 SHA256=167beee3ee45fef5f19e30079fe47474257c9958b19f3334276dafc03d8fa981
+sitl_mission_runs: rows=2 SHA256=02b777f6d810c9f52e65fe4332ca029f94669f6dfcf0362d3fcc8c733fb3e0f5
+sitl_return_outcomes: rows=2 SHA256=c199e4dd3b9636d2c55d2367a6486b8dd4a503f38075895176e636405ec8bdb4
+telemetry: rows=1 SHA256=ba344d1cfa4ffbe03a64f7006cd84cffeb4b63198fe43a779dbcfd7509fb9201
+users: rows=2 SHA256=8147eb41a4ef70bf698298f9aaec8b7f0edaa86141bf453f100a6bf40b50a22b
 waypoints: rows=2 SHA256=38b2201da882191ae3e094c175a9fa18bdc9f456cf2bb2384b067296146c9325
 Restored authority events: accepted|released, accepted|accepted, rejected|stale_version
 Public base tables for sitl
@@ -108,11 +146,11 @@ COMMIT: committed assignment is visible.
 ROLLBACK: SQLSTATE 23514; mission, battery and newly inserted history were rolled back.
 PROCEDURE: mission completed, assigned drone idle, initial history entry and exactly two transitions.
 Restored benchmark: latest 20 telemetry rows, forced sequential comparison, open alerts
-->  Index Scan using telemetry_drone_time_idx on telemetry  (cost=0.42..1204.58 rows=1020 width=21) (actual time=0.006..0.012 rows=20 loops=1)
-Execution Time: 0.019 ms
-->  Seq Scan on telemetry  (cost=0.00..2185.01 rows=1020 width=21) (actual time=0.002..3.715 rows=1000 loops=1)
-Execution Time: 3.790 ms
-->  Index Scan using alerts_open_idx on alerts  (cost=0.14..555.14 rows=201 width=34) (actual time=0.004..0.009 rows=20 loops=1)
+->  Index Scan using telemetry_drone_time_idx on telemetry  (cost=0.42..1266.49 rows=1097 width=21) (actual time=0.007..0.013 rows=20 loops=1)
+Execution Time: 0.021 ms
+->  Seq Scan on telemetry  (cost=0.00..2185.01 rows=1097 width=21) (actual time=0.003..4.367 rows=1000 loops=1)
+Execution Time: 4.445 ms
+->  Index Scan using alerts_open_idx on alerts  (cost=0.14..555.14 rows=201 width=34) (actual time=0.003..0.009 rows=20 loops=1)
 Execution Time: 0.015 ms
 
-PASS: delivery, atlas, sitl
+PASS: delivery, atlas, grid, sitl
