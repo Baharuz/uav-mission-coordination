@@ -1,8 +1,8 @@
 # Ana deney sonuçları · Ara sonuç
 
-**60/240 geçerli koşu** · 15/60 eşleştirilmiş grup · 60.301 ölçüm satırı
+**136/240 geçerli koşu** · 34/60 eşleştirilmiş grup · 141.057 ölçüm satırı
 
-Denetlenen 64 denemede 60 başarı, 0 görev başarısızlığı ve 4 teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.
+Denetlenen 141 denemede 88 başarı, 48 görev başarısızlığı ve 5 teknik kesinti kaydedildi. Pilotlar ayrı tutuldu.
 
 Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden hesaplandı. Örnek sayıları ve karekök ortalama kare hataları araç sonuçlarıyla karşılaştırıldı.
 
@@ -25,6 +25,25 @@ Her aracın yatay hatası Gazebo referansı ve EKF2 konum kestiriminden yeniden 
 | open | medium | 103 | 4/4 | 4 | 0 | [open-medium-103](open-medium-103.tar.gz) |
 | open | medium | 104 | 4/4 | 4 | 0 | [open-medium-104](open-medium-104.tar.gz) |
 | open | medium | 105 | 4/4 | 4 | 0 | [open-medium-105](open-medium-105.tar.gz) |
+| open | medium | 106 | 4/4 | 4 | 0 | [open-medium-106](open-medium-106.tar.gz) |
+| open | medium | 107 | 4/4 | 4 | 0 | [open-medium-107](open-medium-107.tar.gz) |
+| open | medium | 108 | 4/4 | 4 | 0 | [open-medium-108](open-medium-108.tar.gz) |
+| open | medium | 109 | 4/4 | 4 | 0 | [open-medium-109](open-medium-109.tar.gz) |
+| open | medium | 110 | 4/4 | 4 | 0 | [open-medium-110](open-medium-110.tar.gz) |
+| open | hard | 101 | 4/4 | 0 | 4 | [open-hard-101](open-hard-101.tar.gz) |
+| open | hard | 102 | 4/4 | 0 | 4 | [open-hard-102](open-hard-102.tar.gz) |
+| open | hard | 103 | 4/4 | 0 | 4 | [open-hard-103](open-hard-103.tar.gz) |
+| open | hard | 104 | 4/4 | 0 | 4 | [open-hard-104](open-hard-104.tar.gz) |
+| open | hard | 105 | 4/4 | 0 | 4 | [open-hard-105](open-hard-105.tar.gz) |
+| open | hard | 106 | 4/4 | 0 | 4 | [open-hard-106](open-hard-106.tar.gz) |
+| open | hard | 107 | 4/4 | 0 | 4 | [open-hard-107](open-hard-107.tar.gz) |
+| open | hard | 108 | 4/4 | 0 | 4 | [open-hard-108](open-hard-108.tar.gz) |
+| open | hard | 109 | 4/4 | 0 | 4 | [open-hard-109](open-hard-109.tar.gz) |
+| open | hard | 110 | 4/4 | 0 | 4 | [open-hard-110](open-hard-110.tar.gz) |
+| obstructed | easy | 101 | 4/4 | 2 | 2 | [obstructed-easy-101](obstructed-easy-101.tar.gz) |
+| obstructed | easy | 102 | 4/4 | 2 | 2 | [obstructed-easy-102](obstructed-easy-102.tar.gz) |
+| obstructed | easy | 103 | 4/4 | 2 | 2 | [obstructed-easy-103](obstructed-easy-103.tar.gz) |
+| obstructed | easy | 104 | 4/4 | 2 | 2 | [obstructed-easy-104](obstructed-easy-104.tar.gz) |
 
 ## Ham veriyi doğrulama
 
