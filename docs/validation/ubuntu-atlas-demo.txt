@@ -1,0 +1,87 @@
+ATLAS Ubuntu demo validation — 2026-12-10 Europe/Istanbul
+Base: fix/local-startup @ 1fb563f; nine-table delivery schema (001–004, 007, 008)
+Ubuntu 24.04.4 LTS
+v24.12.0
+11.6.2
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode, sharing)
+Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+Maven home: $WORK/runtime/maven
+Java version: 21.0.12.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-42-generic", arch: "amd64", family: "unix"
+psql (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)
+Python 3.12.3
+19.0
+
+added 146 packages in 813ms
+
+> uav-mission-frontend@0.0.0 build
+> vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 72 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:  0.31 kB
+dist/assets/index-BTL6xgHW.css   18.01 kB │ gzip:  4.58 kB
+dist/assets/index-B2mg48c4.js   176.03 kB │ gzip: 60.61 kB
+
+✓ built in 199ms
+
+added 127 packages in 2s
+
+> api-gateway@1.0.0 build
+> node --check server.js && node --check system-status.js
+
+
+added 79 packages in 409ms
+
+> mission-service@1.0.0 test
+> node --test
+
+✔ permits only the defined lifecycle transitions (1.404754ms)
+✔ accepts assignments only while planned (0.186759ms)
+✔ normalizes a new mission and rejects invalid names and creator IDs (0.525422ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.147515
+
+added 47 packages in 473ms
+Fleet SOAP lxml 5.2.1
+Camel Maven verify: OK
+Gateway roles and six SOA health probes: OK
+Two simultaneous WSDL endpoints and advertised addresses: OK
+ATLAS production HTML served: OK (not a browser interaction test)
+HTTP 200 · GetFleetResponse · 3 aircraft
+HTTP 500 · SOAP Client Fault · InvalidRequest
+Mission lifecycle, permissions, concurrent activation and trigger history: OK
+WSDL, UDDI service lookup, SOAP/REST response and SOAP fault: OK
+REST /api/fleet, SOAP GetFleet, gRPC GetDrones: 3 drones match before and after telemetry
+RabbitMQ → PostgreSQL → ATLAS / gRPC and invalid queue: OK (mission=7, drone=2)
+Active cancellation, history and drone release: OK
+missions browser OK
+fleet browser OK
+alerts browser OK
+users browser OK
+system browser OK
+ATLAS desktop/mobile navigation and live data OK
+
+Post-reconciliation smoke tests: same nine tables, now including 009 event UUID
+Gateway roles and six SOA health probes: OK
+Two simultaneous WSDL endpoints and advertised addresses: OK
+ATLAS production HTML served: OK (not a browser interaction test)
+HTTP 200 · GetFleetResponse · 3 aircraft
+HTTP 500 · SOAP Client Fault · InvalidRequest
+Mission lifecycle, permissions, concurrent activation and trigger history: OK
+WSDL, UDDI service lookup, SOAP/REST response and SOAP fault: OK
+REST /api/fleet, SOAP GetFleet, gRPC GetDrones: 3 drones match before and after telemetry
+RabbitMQ → PostgreSQL → ATLAS / gRPC and invalid queue: OK (mission=10, drone=2)
+Active cancellation, history and drone release: OK

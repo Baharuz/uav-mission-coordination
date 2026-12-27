@@ -5,9 +5,14 @@ package telemetry;
 
 service TelemetryService {
   rpc GetDrones (Empty) returns (DroneList);
+  rpc GetDroneById (DroneIdRequest) returns (Drone);
 }
 
 message Empty {}
+
+message DroneIdRequest {
+  int32 id = 1;
+}
 
 message Drone {
   int32 id = 1;

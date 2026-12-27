@@ -1,18 +1,18 @@
 # Query performance demonstration
 
-Run on PostgreSQL 18 with `database/005_performance_demo.sql`. The script added
-100 temporary drones, 100,000 telemetry rows, and 20,000 alerts in a
-transaction, analyzed the tables, ran the plans below, and rolled back.
+Measured on Ubuntu with PostgreSQL 16.16 and the nine-table delivery
+schema. Run `psql -v ON_ERROR_STOP=1 -d atlas_delivery9 -f database/005_performance_demo.sql`
+on a disposable database initialized with migrations 001–004 and 007–009.
+The run inserted 100 synthetic drones, 100,000 telemetry rows and 20,000
+alerts inside a transaction, ran `ANALYZE`, then rolled back.
 
-| Query | Plan | Execution time | Data buffers |
+| Query | Plan | Execution time | Shared buffer hits |
 | --- | --- | ---: | ---: |
-| Latest 20 telemetry points for one drone | `Index Scan` on `telemetry_drone_time_idx` | 0.233 ms | 9 hit, 10 read |
-| Same query with index scans disabled | `Seq Scan` and top-N sort | 46.934 ms | 7 hit, 827 read |
-| Latest 20 unresolved alerts | `Index Scan` on `alerts_open_idx` | 0.112 ms | 5 hit, 4 read |
+| Latest 20 telemetry points for one drone | `Index Scan` using `telemetry_drone_time_idx` | 0.018 ms | 18 |
+| Same query with index and bitmap scans disabled | `Seq Scan` and top-N sort | 3.975 ms | 935 |
+| Latest 20 unresolved alerts | `Index Scan` using `alerts_open_idx` | 0.015 ms | 9 |
 
-The sequential scan was **forced only for comparison** with `SET LOCAL
-enable_indexscan = off` and `SET LOCAL enable_bitmapscan = off`. PostgreSQL
-naturally selected both indexes for the indexed runs. These are single-run
-observations, not a stable speedup guarantee; timings vary with hardware,
-cache state, data distribution, and planner statistics. The script prints the
-full `EXPLAIN (ANALYZE, BUFFERS)` plans so the demonstration can be repeated.
+The sequential scan was forced for comparison. Each figure is a
+single-run observation and depends on the machine, cache and dataset.
+The rollback check found zero synthetic drones.
+[Full EXPLAIN (ANALYZE, BUFFERS) output](../docs/validation/postgresql-performance-9.txt)

@@ -1,0 +1,31 @@
+UAV-001 verified EKF2 parameters {'EKF2_GPS_CTRL': 0, 'EKF2_EV_CTRL': 3, 'EKF2_HGT_REF': 3, 'EKF2_EV_NOISE_MD': 0}
+UAV-002 verified EKF2 parameters {'EKF2_GPS_CTRL': 0, 'EKF2_EV_CTRL': 3, 'EKF2_HGT_REF': 3, 'EKF2_EV_NOISE_MD': 0}
+UAV-003 verified EKF2 parameters {'EKF2_GPS_CTRL': 0, 'EKF2_EV_CTRL': 3, 'EKF2_HGT_REF': 3, 'EKF2_EV_NOISE_MD': 0}
+UAV-001 ACK 176 0
+UAV-002 ACK 176 0
+UAV-003 ACK 176 0
+UAV-001 ACK 400 0
+UAV-002 ACK 400 0
+UAV-003 ACK 400 0
+Three vehicles climbed in local mode
+baseline UAV-001 samples=161 estimate_rmse=0.171m target_rmse=1.142m accuracy_median=0.05526283010840416
+baseline UAV-002 samples=161 estimate_rmse=0.170m target_rmse=1.142m accuracy_median=0.0553739070892334
+baseline UAV-003 samples=161 estimate_rmse=0.168m target_rmse=1.144m accuracy_median=0.05531610548496246
+bias UAV-001 samples=164 estimate_rmse=0.800m target_rmse=1.237m accuracy_median=0.05512648820877075
+bias UAV-002 samples=164 estimate_rmse=0.798m target_rmse=1.235m accuracy_median=0.05533478036522865
+bias UAV-003 samples=164 estimate_rmse=0.796m target_rmse=1.236m accuracy_median=0.05539891868829727
+delay UAV-001 samples=162 estimate_rmse=0.949m target_rmse=1.344m accuracy_median=0.05463528446853161
+delay UAV-002 samples=162 estimate_rmse=0.949m target_rmse=1.346m accuracy_median=0.05468781478703022
+delay UAV-003 samples=162 estimate_rmse=0.946m target_rmse=1.345m accuracy_median=0.054829755797982216
+covariance UAV-001 samples=162 estimate_rmse=0.306m target_rmse=1.350m accuracy_median=0.22680826485157013
+covariance UAV-002 samples=162 estimate_rmse=0.298m target_rmse=1.345m accuracy_median=0.2272162288427353
+covariance UAV-003 samples=162 estimate_rmse=0.304m target_rmse=1.352m accuracy_median=0.2270577847957611
+UAV-001 ACK 21 0
+UAV-002 ACK 21 0
+UAV-003 ACK 21 0
+All three PX4 instances disarmed
+
+PX4 ULog estimator_status_flags during the armed interval
+UAV-001 instance=3 file=09_16_33.ulg samples=110 cs_ev_pos=110 cs_ev_hgt=110 cs_ev_vel=0 cs_ev_yaw=0 cs_gnss_pos=0 cs_gnss_vel=0 cs_gps_hgt=0 cs_gnss_yaw=0
+UAV-002 instance=4 file=09_16_32.ulg samples=108 cs_ev_pos=108 cs_ev_hgt=108 cs_ev_vel=0 cs_ev_yaw=0 cs_gnss_pos=0 cs_gnss_vel=0 cs_gps_hgt=0 cs_gnss_yaw=0
+UAV-003 instance=5 file=09_16_32.ulg samples=109 cs_ev_pos=109 cs_ev_hgt=109 cs_ev_vel=0 cs_ev_yaw=0 cs_gnss_pos=0 cs_gnss_vel=0 cs_gps_hgt=0 cs_gnss_yaw=0

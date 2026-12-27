@@ -1,0 +1,9 @@
+External Apache jUDDI publication and discovery on 2026-12-10
+Source: fix/local-startup @ 1fb563f
+Tomcat 9.0.112 · jUDDI Security, Publish and Inquiry on localhost:8380
+Standalone Fleet SOAP and WSDL on localhost:8082
+Published serviceKey=uddi:juddi.apache.org:065a9224-b37f-42ec-b741-2591322773c4 tModelKey=uddi:juddi.apache.org:434a3668-b803-4919-af0d-8f8cfeeada5b
+Discovered uddi:juddi.apache.org:065a9224-b37f-42ec-b741-2591322773c4
+WSDL http://127.0.0.1:8082/soap/fleet?wsdl
+Verified endpoint http://127.0.0.1:8082/soap/fleet
+HTTP 200 · GetFleetResponse · 3 aircraft

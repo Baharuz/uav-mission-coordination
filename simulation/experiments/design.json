@@ -1,0 +1,68 @@
+{
+  "design_version": 1,
+  "coordinate_frame": "local_ned_m",
+  "survey_area": {"north_min_m": 8, "east_min_m": 8, "rows": 4, "columns": 4, "cell_size_m": 6},
+  "map_extent": {"north_min_m": 0, "north_max_m": 40, "east_min_m": 0, "east_max_m": 40},
+  "maps": [
+    {"id": "open", "obstacles": []},
+    {
+      "id": "obstructed",
+      "obstacles": [
+        {"id": "obstacle-1", "north_m": 14, "east_m": 14, "north_size_m": 2, "east_size_m": 4, "height_m": 18},
+        {"id": "obstacle-2", "north_m": 14, "east_m": 26, "north_size_m": 2, "east_size_m": 4, "height_m": 18},
+        {"id": "obstacle-3", "north_m": 26, "east_m": 14, "north_size_m": 2, "east_size_m": 4, "height_m": 18},
+        {"id": "obstacle-4", "north_m": 26, "east_m": 26, "north_size_m": 2, "east_size_m": 4, "height_m": 18}
+      ]
+    }
+  ],
+  "vehicles": [
+    {"serial": "UAV-001", "system_id": 1, "launch_north_m": 0, "launch_east_m": 0, "launch_down_m": 0, "initial_battery_pct": 100},
+    {"serial": "UAV-002", "system_id": 2, "launch_north_m": 0, "launch_east_m": 8, "launch_down_m": 0, "initial_battery_pct": 100},
+    {"serial": "UAV-003", "system_id": 3, "launch_north_m": 8, "launch_east_m": 0, "launch_down_m": 0, "initial_battery_pct": 100}
+  ],
+  "difficulty": [
+    {
+      "id": "easy",
+      "nominal_energy_pp_per_sim_second": 0.20,
+      "mean_wind_east_mps": 0,
+      "gust_std_mps": 0,
+      "odometry_north_bias_m": 0,
+      "odometry_noise_std_per_horizontal_axis_m": 0.05,
+      "odometry_delay_ms": 0,
+      "reported_odometry_std_per_axis_m": 0.05
+    },
+    {
+      "id": "medium",
+      "nominal_energy_pp_per_sim_second": 0.35,
+      "mean_wind_east_mps": 2,
+      "gust_std_mps": 0.5,
+      "odometry_north_bias_m": 0.40,
+      "odometry_noise_std_per_horizontal_axis_m": 0.10,
+      "odometry_delay_ms": 150,
+      "reported_odometry_std_per_axis_m": 0.05
+    },
+    {
+      "id": "hard",
+      "nominal_energy_pp_per_sim_second": 0.50,
+      "mean_wind_east_mps": 4,
+      "gust_std_mps": 1.0,
+      "odometry_north_bias_m": 0.80,
+      "odometry_noise_std_per_horizontal_axis_m": 0.20,
+      "odometry_delay_ms": 350,
+      "reported_odometry_std_per_axis_m": 0.60
+    }
+  ],
+  "event_time_basis": "seconds_since_simulation_mission_start",
+  "external_events": [
+    {"type": "connection_loss", "vehicle": "UAV-002", "at_s": 60},
+    {"type": "connection_restore", "vehicle": "UAV-002", "at_s": 70},
+    {"type": "common_return", "at_s": 180}
+  ],
+  "seeds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110],
+  "configurations": [
+    {"id": "Y1", "energy_method": "fixed_20", "handoff_enabled": false},
+    {"id": "Y2", "energy_method": "fixed_20", "handoff_enabled": true},
+    {"id": "Y3", "energy_method": "route_uncertainty", "handoff_enabled": false},
+    {"id": "Y4", "energy_method": "route_uncertainty", "handoff_enabled": true}
+  ]
+}

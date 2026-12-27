@@ -1,0 +1,24 @@
+<sdf version="1.9">
+  <world name="telemetry_demo">
+    <physics name="physics" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <model name="demo_uav">
+      <pose>0 0 2 0 0 0</pose>
+      <link name="body">
+        <gravity>false</gravity>
+        <visual name="body">
+          <geometry><box><size>0.45 0.45 0.12</size></box></geometry>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl"/>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <dimensions>3</dimensions>
+        <odom_publish_frequency>20</odom_publish_frequency>
+      </plugin>
+    </model>
+  </world>
+</sdf>

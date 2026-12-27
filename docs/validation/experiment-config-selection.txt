@@ -1,0 +1,14 @@
+{"configuration": "Y1", "energy_method": "fixed_20", "handoff_enabled": false}
+Generated 60 planned runs: run-matrix-Y1.csv
+{"configuration": "Y2", "energy_method": "fixed_20", "handoff_enabled": true}
+Generated 60 planned runs: run-matrix-Y2.csv
+{"configuration": "Y3", "energy_method": "route_uncertainty", "handoff_enabled": false}
+Generated 60 planned runs: run-matrix-Y3.csv
+{"configuration": "Y4", "energy_method": "route_uncertainty", "handoff_enabled": true}
+Generated 60 planned runs: run-matrix-Y4.csv
+{"configuration": "Y1", "energy_method": "fixed_20", "handoff_enabled": false}
+{"configuration": "Y2", "energy_method": "fixed_20", "handoff_enabled": true}
+{"configuration": "Y3", "energy_method": "route_uncertainty", "handoff_enabled": false}
+{"configuration": "Y4", "energy_method": "route_uncertainty", "handoff_enabled": true}
+Generated 240 planned runs: run-matrix.csv
+PASS: all four settings match the design; 60 runs each; union equals the 240-run matrix.

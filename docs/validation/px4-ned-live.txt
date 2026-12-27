@@ -1,0 +1,13 @@
+2026-12-14 — Ubuntu / PX4 SITL / MAVSDK 4.3.0 / PostgreSQL 16 / ATLAS Chromium
+İzole atlas_ned veritabanı. 011 migration temiz şemaya ve ikinci kez aynı şemaya uygulandı.
+PX4 örnekleri 3/4/5: EKF2_GPS_CTRL=0, EKF2_EV_CTRL=3, EKF2_HGT_REF=3.
+Gazebo nominal odometri akışı 14543–14545; MAVSDK 14643–14645.
+Tarayıcı kontrolü araçlar yerdeyken yapıldı. Komutlar: ../px4-ned-telemetry.md.
+UAV-002 için yalnızca MAVLink 14684 okuma kanalı durduruldu ve tekrar açıldı.
+
+UAV-001 MAV_SYS_ID=1 N/E/D=-0.000/-0.001/0.013
+UAV-002 MAV_SYS_ID=2 N/E/D=0.001/7.999/0.013
+UAV-003 MAV_SYS_ID=3 N/E/D=7.999/-0.000/0.013
+PostgreSQL telemetry, v_fleet_status, /api/fleet, ATLAS: 3 canlı NED ölçümü
+UAV-002: son NED aynı, ATLAS güncel değil; UAV-001/UAV-003 güncelleniyor
+UAV-002: yeniden bağlandı, ATLAS ve /api/fleet yeniden canlı

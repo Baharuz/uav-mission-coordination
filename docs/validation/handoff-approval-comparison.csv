@@ -1,0 +1,4 @@
+Sürüm,Eski sahip,Yeni sahip,POST durumu,PostgreSQL onay zamanı (UTC),API onay zamanı (UTC),ATLAS kabul (TSİ),ATLAS onay (TSİ),ATLAS yetki bitişi (TSİ),ATLAS süre,ATLAS hata
+"1","UAV-001","UAV-002","approved","2026-12-20T13:55:35.058Z","2026-12-20T13:55:35.058Z","20.12.2026 16:55:33","20.12.2026 16:55:35","20.12.2026 16:56:33","60 sn","—"
+"2","UAV-001","UAV-003","unapproved","","","20.12.2026 16:55:33","Onay yok","20.12.2026 16:56:33","60 sn","—"
+"3","UAV-001","UAV-003","failed","","","—","Onay yok","—","—","Eski sürüm reddedildi"

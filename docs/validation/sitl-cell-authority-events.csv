@@ -1,0 +1,10 @@
+id,mission_id,cell_row,cell_column,action,requested_owner,expected_version,previous_owner,previous_version,resulting_owner,resulting_version,recorded_at,lease_expires_at,outcome,reason
+1,1,1,2,accept,2,1,1,1,1,1,2026-12-20 16:52:47.318431+03,2026-12-20 16:52:50.306204+03,rejected,previous_authority_active
+2,1,1,2,accept,2,1,1,1,1,1,2026-12-20 16:52:50.423897+03,2026-12-20 16:52:50.306204+03,rejected,acceptance_deadline_expired
+3,1,1,2,accept,2,1,1,1,2,2,2026-12-20 16:52:50.432374+03,2026-12-20 16:53:20.432374+03,accepted,accepted
+4,1,1,2,accept,3,1,2,2,2,2,2026-12-20 16:52:50.437925+03,2026-12-20 16:53:20.432374+03,rejected,stale_version
+5,1,1,2,release,1,1,2,2,2,2,2026-12-20 16:52:50.440275+03,2026-12-20 16:53:20.432374+03,rejected,stale_version
+6,1,2,2,accept,3,1,2,1,2,1,2026-12-20 16:52:50.44376+03,2026-12-20 16:53:47.306204+03,rejected,previous_authority_active
+7,1,2,2,release,2,1,2,1,2,1,2026-12-20 16:52:50.446166+03,2026-12-20 16:53:47.306204+03,accepted,released
+8,1,2,2,accept,3,1,2,1,3,2,2026-12-20 16:52:50.461188+03,2026-12-20 16:53:20.461188+03,accepted,accepted
+9,1,2,2,accept,1,1,3,2,3,2,2026-12-20 16:52:50.465287+03,2026-12-20 16:53:20.461188+03,rejected,stale_version
