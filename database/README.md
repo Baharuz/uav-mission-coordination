@@ -1,11 +1,11 @@
 # PostgreSQL database
 
-The delivery schema has nine normalized tables: roles, users, drones, missions,
+The original course delivery has nine tables: roles, users, drones, missions,
 mission_assignments, waypoints, telemetry, alerts, and mission_status_history. Assignment is a junction
 table; telemetry is append-only event data. Primary, foreign, unique, not-null,
 and check constraints enforce integrity. Six views, two procedures, and two
 functions are defined in `002_logic.sql`.
-The [ER diagram and normalization rationale](../docs/database-design.md) map
+The [ER diagrams and normalization rationale](../docs/database-design.md) map
 the schema to the course design criteria.
 
 Create a database, then run in order:
@@ -17,14 +17,40 @@ psql -v ON_ERROR_STOP=1 -d uav_missions -f database/003_seed.sql
 ```
 
 For database roles, create `uav_app` and `uav_viewer` with private passwords,
-then run `004_permissions.sql`, `007_mission_status_history.sql` and
-`008_px4_telemetry.sql`, `009_telemetry_event_id.sql` and `011_px4_ned_telemetry.sql` in that order
+then run `004_permissions.sql`, `007_mission_status_history.sql`,
+`008_px4_telemetry.sql` and `009_telemetry_event_id.sql` in that order for the course delivery
 as an administrator. The viewer reads views and mission status history;
 the application role can modify operational records. `v_users_masked` exposes
 masked email addresses. Do not expose the underlying `users` table to viewers.
 The gateway additionally checks viewer, operator, and admin API keys before
 accessing data. Database roles remain the enforcement layer for direct SQL
 connections. Configure distinct passwords and keep them outside Git.
+
+### Select the schema before starting the services
+
+| Profile | Tables | Files in a fresh database |
+| --- | ---: | --- |
+| `delivery` | 9 | 001–004, 007–009 |
+| `atlas` | 10 | delivery, then 011, 013, 015 |
+| `sitl` | 16 | 001–004, 007–016 in ascending order |
+
+For the current ATLAS dashboard, continue after 009 with the following files.
+Use the database owner and apply only missing migrations.
+
+```sh
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/011_px4_ned_telemetry.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/013_run_observations.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/015_handoff_approval.sql
+```
+
+For an existing ATLAS installation, add the optional SITL extensions in this order:
+
+```sh
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/010_sitl_mission_grid.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/012_sitl_grid_ned.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/014_sitl_cell_authority.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -f database/016_sitl_common_return.sql
+```
 
 Performance demonstration:
 
@@ -44,7 +70,8 @@ One measured run is recorded in [`performance-results.md`](performance-results.m
 Integrity and rubric counts can be checked without retaining test data:
 
 ```sh
-psql -v ON_ERROR_STOP=1 -d uav_missions -f database/006_design_checks.sql
+# Choose delivery, atlas or sitl. The default is delivery.
+psql -v ON_ERROR_STOP=1 -v profile=atlas -d uav_missions -f database/006_design_checks.sql
 ```
 
 Procedure examples:
@@ -59,19 +86,35 @@ CALL complete_mission(1);
 its audit trigger. For existing missions the migration stores a baseline of
 their current state. It records new missions and subsequent status changes
 in the mission transaction. The two application procedures remain part of
-the PostgreSQL boundary. The check in `006_design_checks.sql` expects the
-nine-table delivery schema. It counts the two business functions and the
-mission-history trigger function. Migration 008 changes columns and a view
-without adding a table. Migration 009 adds a nullable event UUID and its
-unique constraint. The optional grid migration 010 adds two tables. Apply 012 after 010 and 011
-to retain geographic grid support and enable shared NED routes.
+the PostgreSQL boundary. The catalog check compares the public table names with the selected profile.
+It also checks for the mission frame and approval fields in the extended schemas.
+The two cell authority functions are included in the SITL function count.
 
 Set `DATABASE_URL` in the Mission Service and Telemetry Service environments.
 
 
 ## Backup and restore verification
 
-With access to a disposable PostgreSQL instance and the existing
+Run the following command at the repository root as a non-root Linux user with
+Python 3.10+ and PostgreSQL 16 server and client tools on PATH. If needed, set
+`PG_BIN` to the directory containing `initdb`, `pg_ctl`, `psql`, `createdb`,
+`pg_dump` and `pg_restore`.
+
+```sh
+python3 scripts/verify-database-profiles.py
+```
+
+The verifier starts an isolated cluster on a private Unix socket with TCP disabled.
+It creates roles, loads sample data including [extension records](examples/restore-extension-fixtures.sql),
+and restores each archive into a separate empty database. It compares schema
+dumps including grants, every table's row count and SHA-256, and sequence states.
+It then runs integrity, trigger, transaction and query-plan tests. The temporary
+cluster and test archives are removed on exit. This is a restore drill using
+synthetic data. Keep operational backups separately. The test roles exist in the
+same cluster because per-database dumps do not include global role definitions.
+[Recorded results for all profiles](../docs/validation/postgresql-profiles.txt).
+
+For a manual check of the original course delivery, with access to a disposable PostgreSQL instance and the existing
 `uav_app` and `uav_viewer` roles, run:
 
 ```sh

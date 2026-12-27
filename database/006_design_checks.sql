@@ -1,22 +1,55 @@
--- Run after 001–004 and 007–009 on the nine-table delivery schema.
+-- Default: delivery. Use -v profile=atlas or -v profile=sitl for the extensions.
 \set ON_ERROR_STOP on
+\if :{?profile}
+\else
+  \set profile delivery
+\endif
 BEGIN;
 
-\echo 'Public base tables (expected: 9)'
+\echo 'Public base tables for' :profile
+SELECT set_config('atlas.check_profile', :'profile', true) AS check_profile \gset
 SELECT count(*) AS entity_count
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind = 'r';
 
 DO $$
+DECLARE
+  profile text := current_setting('atlas.check_profile');
+  expected text[] := ARRAY['roles','users','drones','missions','mission_assignments',
+                           'waypoints','telemetry','alerts','mission_status_history'];
+  actual text[];
 BEGIN
-  IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = 'public' AND c.relkind = 'r') <> 9
-     OR to_regclass('public.mission_status_history') IS NULL THEN
-    RAISE EXCEPTION 'Expected the nine-table delivery schema including mission_status_history';
+  IF profile NOT IN ('delivery','atlas','sitl') THEN
+    RAISE EXCEPTION 'Unknown schema profile: %', profile;
+  END IF;
+  IF profile IN ('atlas','sitl') THEN
+    expected := array_append(expected, 'mission_handoff_history');
+    IF NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
+                   AND table_name='mission_handoff_history' AND column_name='approved_at')
+       OR NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
+                      AND table_name='telemetry' AND column_name='mission_north_m')
+       OR NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
+                      AND table_name='telemetry' AND column_name='horizontal_uncertainty_m') THEN
+      RAISE EXCEPTION 'ATLAS requires migrations 011, 013 and 015';
+    END IF;
+  END IF;
+  IF profile = 'sitl' THEN
+    expected := expected || ARRAY['sitl_mission_runs','sitl_mission_cells','sitl_cell_authority',
+      'sitl_cell_authority_events','sitl_common_return_event','sitl_return_outcomes'];
+    IF NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
+                   AND table_name='sitl_mission_runs' AND column_name='mission_frame_id') THEN
+      RAISE EXCEPTION 'SITL requires migration 012';
+    END IF;
+  END IF;
+  SELECT array_agg(tablename::text ORDER BY tablename) INTO actual
+  FROM pg_tables WHERE schemaname = 'public';
+  IF actual IS NULL OR NOT (actual @> expected AND expected @> actual) THEN
+    RAISE EXCEPTION 'Unexpected tables for %: %', profile, actual;
   END IF;
 END $$;
 
 \echo 'Constraint counts (NOT NULL is counted separately as a column property)'
+\echo 'CHECK | FOREIGN KEY | PRIMARY KEY | UNIQUE'
 SELECT count(*) FILTER (WHERE con.contype = 'c') AS "CHECK",
        count(*) FILTER (WHERE con.contype = 'f') AS "FOREIGN KEY",
        count(*) FILTER (WHERE con.contype = 'p') AS "PRIMARY KEY",
@@ -25,6 +58,7 @@ FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid
 JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind = 'r';
 
+\echo 'NOT NULL'
 SELECT count(*) AS not_null_columns
 FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
 JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -32,6 +66,7 @@ WHERE n.nspname = 'public' AND c.relkind = 'r'
   AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull;
 
 \echo 'Application objects in public'
+\echo 'views | procedures | functions | triggers | indexes'
 SELECT (SELECT count(*) FROM pg_views WHERE schemaname = 'public') AS views,
        (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = 'public' AND p.prokind = 'p') AS procedures,

@@ -105,9 +105,12 @@ Camel ESB listens on 8081 (`SOAP_PORT`); the separate [Python Fleet SOAP](servic
 
 ## Delivery scope and verification
 
-The delivery schema contains nine tables, including mission status history.
-Migration 008 adds PX4 connectivity fields. Migration 009 adds UUID replay protection for the optional AMQP worker. The SITL grid extension and migration 010 are optional and add two tables. See the
-[nine-table ER model](docs/database-design.md) and
+The original course schema has 9 tables. ATLAS uses 10 including mission
+handoff history. The full SITL installation has 16 including the grid, cell
+authority, return command and landing outcomes. See the
+[ER diagrams and normalization](docs/database-design.md),
+[installation profiles](database/README.md#select-the-schema-before-starting-the-services),
+[backup and restore checks](docs/validation/postgresql-profiles.txt) and
 [recorded validation results](docs/validation/README.md). The
 [delivery review](docs/delivery-review.md) records branch and project board checks.
 

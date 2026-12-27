@@ -1,4 +1,18 @@
-# Ana teslim doğrulama kayıtları
+# ATLAS doğrulama kayıtları
+
+## Güncel PostgreSQL kontrolleri
+
+[9, 10 ve 16 tablonun ayrı test sonuçları](postgresql-profiles.txt) ·
+[İlişkiler ve tablo gerekçeleri](../database-design.md) ·
+[Kontrolü yeniden çalıştırma](../../database/README.md#backup-and-restore-verification)
+
+PostgreSQL 16.16 üzerinde örnek verilerle her kurulumdan ayrı bir yedek alındı.
+Boş hedeflerde şema, yetkiler, satır özetleri ve diziler eşleşti. SITL için
+yetkinin bırakılması, kabulü ve eski sürümün reddi de geri yüklenen olaylardan
+kontrol edildi. Satır özetleri yalnızca aynı koşudaki kaynak ve hedef için
+karşılaştırılır. Örnek zamanlar her çalıştırmada değişir.
+
+## Dokuz tabloluk ilk teslimin kayıtları
 
 Doğrulama tarihi 10 Aralık 2026. Uygulama tabanı
 `origin/fix/local-startup` üzerindeki `1fb563f` commit'idir. Ana teslim,

@@ -25,21 +25,25 @@ Panel filo, görev ve açık uyarıları veritabanı view'larından alır.
 **Kanıt:** [`services/api-gateway/server.js`](../services/api-gateway/server.js),
 [`frontend/src/App.vue`](../frontend/src/App.vue).
 
-## 3. Dokuz tablo ve ER modeli
+## 3. Görevden hücreye ER modeli
 
-**Slayt metni:** `roles`, `users`, `drones`, `missions`,
-`mission_assignments`, `waypoints`, `telemetry`, `alerts`, `mission_status_history`.
-Görev–İHA ilişkisi atama tablosuyla, rota ise sıralı noktalarla kurulur.
+**Slayt metni:** Dokuz temel tablo rol, kullanıcı, İHA, görev, atama, rota,
+telemetri, uyarı ve durum geçmişini tutar. ATLAS onuncu tabloyla her devir
+denemesini saklar. SITL altı tablo daha ekler. Bunlar uçuş, hücre, yetki,
+yetki olayı, ortak dönüş komutu ve araç başına dönüş sonucudur.
 
-**Görsel:** [`database-design.md`](database-design.md) içindeki Mermaid ER
-diyagramını şablona yerleştirin.
+**Görsel:** [İki ER diyagramını](database-design.md) art arda gösterin.
+İlkinde görev ve İHA atamasını, ikincisinde bir hücrenin hangi araca
+devredildiğini ve sonucun nasıl kaydedildiğini takip edin.
 
 ## 4. Normalizasyon ve bütünlük
 
 **Slayt metni:** Rol adı `users` içinde tekrarlanmaz; çoktan çoğa atama
 ayrı tablodadır; görev özeti view ile hesaplanır. PostgreSQL 16.16 kontrolünde
-22 `CHECK`, 11 yabancı anahtar, 43 `NOT NULL` sütunu, 9 birincil anahtar ve
-5 benzersizlik kısıtı görüldü.
+9 tabloluk sürümde 11, panelde 14, tüm SITL kurulumunda 21 yabancı anahtar
+doğrulandı. Hücre anahtarı görev, satır ve sütundan oluşur. Planlanan araç
+ile hücrenin güncel yetkilisi ayrı tablolarda tutulur. Bir devirden sonra
+eski sürümle gelen istek olay geçmişine ret olarak yazılır.
 
 **Kanıt:** [`database-design.md`](database-design.md),
 [`006_design_checks.sql`](../database/006_design_checks.sql).
@@ -63,7 +67,9 @@ ve `mission_duration_minutes` iş fonksiyonlarıdır. Üçüncü fonksiyon, iki
 tetikleyici üzerinden görev geçmişine başlangıç ve geçiş kayıtlarını yazar.
 
 **Kanıt:** [`002_logic.sql`](../database/002_logic.sql).
-`006_design_checks.sql` nesne sayılarını da raporlar.
+SITL'de yetki bırakma ve devralma fonksiyonlarıyla toplam beş fonksiyon vardır.
+[İşlem örneği](../database/examples/iha-transaction-procedure-demo.sql) ile
+başarılı atamayı ve geçersiz pil değeri yüzünden geri alınan işlemi gösterin.
 
 ## 7. Yetki ve maskeleme
 
@@ -79,10 +85,11 @@ kaydı bulunduğu iddia edilmemelidir.
 
 ## 8. Sorgu performansı
 
-**Slayt metni:** 100.000 telemetri satırlık tek ölçümde son 20 kayıt
-indeksle **0,018 ms**, indeks taraması karşılaştırma için kapatıldığında
-**3,975 ms** sürdü. Açık uyarı sorgusu kısmi indeksi kullandı.
+**Slayt metni:** ATLAS’ın 10 tabloluk geri yüklenmiş örneğinde,
+100.000 ek telemetri kaydıyla son 20 ölçüm indeksli sorguda **0,020 ms**,
+sıralı taramada **3,898 ms** sürdü. Açık uyarılar için kısmi indeks kullanıldı.
 
+**Ölçüm:** [ATLAS sorgu planı](validation/postgresql-profiles.txt).
 **Kanıt:** [`performance-results.md`](../database/performance-results.md),
 [`005_performance_demo.sql`](../database/005_performance_demo.sql).
 Bu sürelerin tek çalıştırmaya ait olduğunu ve donanım/önbelleğe göre
@@ -97,10 +104,18 @@ beslenir. Mobil görünüm desteklenir.
 **Görsel:** Çalışan panelin masaüstü ve mobil ekran görüntüleri.
 **Canlı adımlar:** [`demo-runbook.md`](demo-runbook.md).
 
-## 10. Sonuç ve bağlantılar
+## 10. Yedekleme ve sonuç
 
-**Slayt metni:** PostgreSQL seçeneğinde 9 tablo, 5 kısıt türü, 6 görünüm,
-2 prosedür, 3 fonksiyon, 2 tetikleyici, yetkilendirme, maskeleme ve ön yüz gösterildi.
+**Slayt metni:** Üç kurulumun her biri ayrı bir arşivden boş veritabanına
+geri yüklendi. Şema, yetkiler, satır özetleri ve diziler eşleşti. Tam kurulumda
+16 tablo, 16 PK, 21 FK, 6 görünüm, 2 prosedür, 5 fonksiyon, 2 tetikleyici ve
+30 indeks doğrulandı.
+
+**Canlı örnek:** [Test kaydının](validation/postgresql-profiles.txt) `[sitl]`
+bölümünde üç yetki olayı ile iki dönüş sonucunu gösterin. Yedek geri
+yüklendikten sonra `COMMIT`, `ROLLBACK` ve görev tamamlama kontrolleri de geçti.
+[Deneyi tekrarlama](../database/README.md#backup-and-restore-verification).
+
 GitHub: **https://github.com/Baharuz/uav-mission-coordination**
 
 **Anlatım:** Ekip ayrıca Trello gibi bir pano kullanıyorsa yalnızca gerçek,

@@ -32,7 +32,10 @@ Git'e eklemeyin; `.env` zaten yok sayılır.
    `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f database/007_mission_status_history.sql`
    komutunu bir kez çalıştırın. Ardından aynı yöneticiyle
    `database/008_px4_telemetry.sql` ve `database/009_telemetry_event_id.sql` dosyalarını uygulayın. Ana teslim şeması
-   9 tablo içerir.
+   9 tablo içerir. Güncel panel için 011, 013 ve 015 dosyalarını da sırayla
+   uygulayın. Böylece görev devri geçmişiyle 10 tablo oluşur. SITL eklentilerini
+   de gösterecekseniz [kurulum sırasını](../database/README.md#select-the-schema-before-starting-the-services)
+   izleyerek 16 tabloya geçin.
 
 4. Mission Service ve varsa Telemetry Service için `.env.example` dosyasını
    `.env` olarak kopyalayın ve `DATABASE_URL` değerini ayarlayın. URL içindeki
@@ -66,12 +69,21 @@ girin. Örnek veri yüklüyse 3 İHA, 1 aktif görev ve 1 açık uyarı görün�
 `/api/health` yalnızca API sürecinin açık olduğunu gösterir; veritabanı
 bağlantısını doğrulamak için panelin veri yüklemesini kullanın.
 
+## Yedekten dönüşü gösterme
+
+[Doğrulama kaydında](validation/postgresql-profiles.txt) önce kurulumun başlığını,
+ardından kaynak ve hedefin sonuçlarını açın. SITL örneğinde üç yetki olayını
+ve iki ayrı araç sonucunu gösterin. Testi Linux üzerinde yeniden çalıştırmak
+için [geçici PostgreSQL kurulumunu](../database/README.md#backup-and-restore-verification)
+kullanın. Bu işlem ayrı bir test kümesi oluşturur.
+
 ## Üç dakikalık gösterim
 
 1. Panelde dört özet kartını, görev listesini ve filo tablosunu gösterin.
-2. `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f
+2. `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -v profile=atlas -f
    database/006_design_checks.sql` çalıştırın. Varlık ve nesne sayılarıyla
-   dört geçersiz veri reddini gösterin.
+   dört geçersiz veri reddini gösterin. Ders tesliminde `profile=delivery`,
+   simülasyon kurulumunda `profile=sitl` seçin.
 3. `psql -U postgres -d uav_missions -v ON_ERROR_STOP=1 -f
    database/005_performance_demo.sql` çalıştırın. İndeks taraması ve
    karşılaştırma planındaki scan/buffer/süre alanlarını gösterin. Bu dosya

@@ -1,5 +1,10 @@
 # Ana teslim son kontrolü
 
+Bu kayıt 10 Aralık tarihindeki dal karşılaştırmasını içerir. Güncel panelde
+10, SITL uzantılarıyla 16 tablo vardır. [Güncel şema ve ilişkiler](database-design.md)
+ve [üç kurulumun geri yükleme testi](validation/postgresql-profiles.txt)
+ayrı belgelenmiştir.
+
 10 Aralık 2026 tarihinde GitHub dalları yeniden çekildi.
 `fix/local-startup` için `1fb563f`, `main` için `54a54f7` karşılaştırıldı.
 GitHub Actions üzerindeki **ATLAS demo verification** koşusu

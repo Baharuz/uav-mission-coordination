@@ -138,7 +138,7 @@ tek kayıt için salt okunur UDDI v3 sorgusu sağlar.
 
 [Ana README](../README.md) sırasıyla ayrı bir örnek veritabanına
 `001_schema.sql`, `002_logic.sql`, `003_seed.sql`, `004_permissions.sql` ve
-`007_mission_status_history.sql`, `008_px4_telemetry.sql` ve `009_telemetry_event_id.sql` dosyalarını uygulayın. Mission Service ve
+`007_mission_status_history.sql`, `008_px4_telemetry.sql` ve `009_telemetry_event_id.sql` dosyalarından sonra 011, 013 ve 015 dosyalarını uygulayın. [Şema seçenekleri](../database/README.md#select-the-schema-before-starting-the-services) bölümünde tüm sıra yer alır. Mission Service ve
 Telemetry Service'i bu veritabanına bağlayın. Gateway, RabbitMQ Management
 eklentisi ve [Camel](../services/integration-service/README.md) çalışıyor
 olmalıdır. Test bir örnek görev akışı oluşturur, telemetri kaydı ekler ve
@@ -155,7 +155,7 @@ set -a
 set +a
 python3 scripts/verify-architecture.py
 mvn -f services/integration-service/pom.xml verify
-psql -v ON_ERROR_STOP=1 -d uav_missions -f database/006_design_checks.sql
+psql -v ON_ERROR_STOP=1 -d uav_missions -v profile=atlas -f database/006_design_checks.sql
 ```
 
 Alternatif adresleri `GATEWAY_URL`, `CAMEL_URL`, `RABBITMQ_MANAGEMENT_URL`
