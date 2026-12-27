@@ -1,9 +1,10 @@
 # 240 koşuluk deney düzeni
 
 20 Aralık 2026. Bu belge deney girdilerini tanımlar.
-Tüm koşular planlama durumundadır. Sayısal enerji, rüzgâr ve odometri
-değerleri simülasyon için önerilen deney girdileridir. Pilot koşular enerji modelinin kalibrasyonunu ve engelli harita
-rotasının doğrulanmasını kapsayacaktır.
+Dört [canlı pilot koşusu](validation/experiment-live-pilots.md) tamamlandı.
+240 koşuluk ana deney sürüyor. [Doğrulanmış gruplar](validation/experiment-main/README.md)
+ve [ilk 35 grubun karşılaştırması](validation/experiment-first-35.md) ayrı kaydedildi.
+Pilotlar ve teknik kesintiler ana sonuç sayısına girmez.
 
 ## Harita ve zorluk
 
@@ -20,8 +21,8 @@ Grid kuzey ve doğu yönlerinde 8–32 m alanı kaplar.
 Engelli haritada her engelin N/E boyutu 2 × 4 m, yüksekliği 18 m'dir.
 Merkezler ortak NED çerçevesinde (14,14), (14,26), (26,14) ve
 (26,26) metredir. Hiçbir tarama hücresinin hedef merkezi engel
-tabanında kalmaz. Bu geometrinin Gazebo dünyasına aktarılıp engelli
-rota davranışının pilot testte doğrulanması gerekir.
+tabanında kalmaz. Yürütücü, engelli haritada dört fiziksel engeli ve
+rüzgâr komutlarını [Gazebo'da kontrol eder](../simulation/experiments/verify_world.py).
 
 ### Altı deney koşulu
 

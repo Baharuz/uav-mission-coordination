@@ -1,13 +1,13 @@
 {
   "expected_runs": 240,
-  "attempt_files": 141,
+  "attempt_files": 146,
   "status_counts": {
-    "valid_result": 136,
-    "missing": 104
+    "valid_result": 140,
+    "missing": 100
   },
   "valid_outcomes": {
-    "success": 88,
-    "mission_failure": 48
+    "success": 90,
+    "mission_failure": 50
   },
   "issue_counts": {},
   "issues": [],
@@ -1785,52 +1785,52 @@
       "group_key": "obstructed-easy-105",
       "configuration": "Y1",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
+      "status": "valid_result",
+      "attempt_files": 1,
       "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "valid_attempt_no": 1,
+      "valid_outcome": "success",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "obstructed-easy-105-Y1--attempt-1.json"
     },
     {
       "run_id": "obstructed-easy-105-Y2",
       "group_key": "obstructed-easy-105",
       "configuration": "Y2",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
+      "status": "valid_result",
+      "attempt_files": 1,
       "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "valid_attempt_no": 1,
+      "valid_outcome": "success",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "obstructed-easy-105-Y2--attempt-1.json"
     },
     {
       "run_id": "obstructed-easy-105-Y3",
       "group_key": "obstructed-easy-105",
       "configuration": "Y3",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
-      "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "status": "valid_result",
+      "attempt_files": 2,
+      "technical_attempts": "1",
+      "valid_attempt_no": 2,
+      "valid_outcome": "mission_failure",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "obstructed-easy-105-Y3--attempt-2.json"
     },
     {
       "run_id": "obstructed-easy-105-Y4",
       "group_key": "obstructed-easy-105",
       "configuration": "Y4",
       "expected_seed": "105",
-      "status": "missing",
-      "attempt_files": 0,
+      "status": "valid_result",
+      "attempt_files": 1,
       "technical_attempts": "",
-      "valid_attempt_no": null,
-      "valid_outcome": null,
-      "version": null,
-      "valid_file": null
+      "valid_attempt_no": 1,
+      "valid_outcome": "mission_failure",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "valid_file": "obstructed-easy-105-Y4--attempt-1.json"
     },
     {
       "run_id": "obstructed-easy-106-Y1",
@@ -4398,6 +4398,51 @@
       "run_id": "obstructed-easy-104-Y4",
       "attempt_no": 1,
       "file": "obstructed-easy-104-Y4--attempt-1.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "mission_failure",
+      "reason": "coverage_or_safe_return_or_deadline_unmet",
+      "record_errors": []
+    },
+    {
+      "run_id": "obstructed-easy-105-Y1",
+      "attempt_no": 1,
+      "file": "obstructed-easy-105-Y1--attempt-1.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "success",
+      "reason": "coverage_and_return_complete",
+      "record_errors": []
+    },
+    {
+      "run_id": "obstructed-easy-105-Y2",
+      "attempt_no": 1,
+      "file": "obstructed-easy-105-Y2--attempt-1.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "success",
+      "reason": "coverage_and_return_complete",
+      "record_errors": []
+    },
+    {
+      "run_id": "obstructed-easy-105-Y3",
+      "attempt_no": 1,
+      "file": "obstructed-easy-105-Y3--attempt-1.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "technical_interruption",
+      "reason": "Execution stopped before atomic result publication; raw evidence retained",
+      "record_errors": []
+    },
+    {
+      "run_id": "obstructed-easy-105-Y3",
+      "attempt_no": 2,
+      "file": "obstructed-easy-105-Y3--attempt-2.json",
+      "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
+      "outcome": "mission_failure",
+      "reason": "coverage_or_safe_return_or_deadline_unmet",
+      "record_errors": []
+    },
+    {
+      "run_id": "obstructed-easy-105-Y4",
+      "attempt_no": 1,
+      "file": "obstructed-easy-105-Y4--attempt-1.json",
       "version": "f6ca3189e804aa82d39a0d96ad078e1d6e4489eb",
       "outcome": "mission_failure",
       "reason": "coverage_or_safe_return_or_deadline_unmet",

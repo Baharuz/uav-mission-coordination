@@ -135,10 +135,10 @@ obstructed-easy-104-Y1,obstructed-easy-104,Y1,104,valid_result,1,,1,success,f6ca
 obstructed-easy-104-Y2,obstructed-easy-104,Y2,104,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,obstructed-easy-104-Y2--attempt-1.json
 obstructed-easy-104-Y3,obstructed-easy-104,Y3,104,valid_result,1,,1,mission_failure,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,obstructed-easy-104-Y3--attempt-1.json
 obstructed-easy-104-Y4,obstructed-easy-104,Y4,104,valid_result,1,,1,mission_failure,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,obstructed-easy-104-Y4--attempt-1.json
-obstructed-easy-105-Y1,obstructed-easy-105,Y1,105,missing,0,,,,,
-obstructed-easy-105-Y2,obstructed-easy-105,Y2,105,missing,0,,,,,
-obstructed-easy-105-Y3,obstructed-easy-105,Y3,105,missing,0,,,,,
-obstructed-easy-105-Y4,obstructed-easy-105,Y4,105,missing,0,,,,,
+obstructed-easy-105-Y1,obstructed-easy-105,Y1,105,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,obstructed-easy-105-Y1--attempt-1.json
+obstructed-easy-105-Y2,obstructed-easy-105,Y2,105,valid_result,1,,1,success,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,obstructed-easy-105-Y2--attempt-1.json
+obstructed-easy-105-Y3,obstructed-easy-105,Y3,105,valid_result,2,1,2,mission_failure,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,obstructed-easy-105-Y3--attempt-2.json
+obstructed-easy-105-Y4,obstructed-easy-105,Y4,105,valid_result,1,,1,mission_failure,f6ca3189e804aa82d39a0d96ad078e1d6e4489eb,obstructed-easy-105-Y4--attempt-1.json
 obstructed-easy-106-Y1,obstructed-easy-106,Y1,106,missing,0,,,,,
 obstructed-easy-106-Y2,obstructed-easy-106,Y2,106,missing,0,,,,,
 obstructed-easy-106-Y3,obstructed-easy-106,Y3,106,missing,0,,,,,
