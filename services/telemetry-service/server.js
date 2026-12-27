@@ -34,6 +34,23 @@ async function getDrones(call, callback) {
   }
 }
 
+async function getDroneById(call, callback) {
+  const id = Number(call.request?.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return callback({ code: grpc.status.INVALID_ARGUMENT, message: 'Valid drone ID is required' });
+  }
+  try {
+    const drone = await repository.findDrone(id);
+    if (!drone) {
+      return callback({ code: grpc.status.NOT_FOUND, message: 'Drone not found' });
+    }
+    callback(null, drone);
+  } catch (error) {
+    console.error('Telemetry lookup failed:', error.code || error.name);
+    callback({ code: grpc.status.UNAVAILABLE, message: 'Telemetry unavailable' });
+  }
+}
+
 async function ingestTelemetry(req, res) {
   if (req.method !== 'POST' || req.url !== '/telemetry') {
     res.writeHead(404).end();
@@ -78,7 +95,8 @@ async function ingestTelemetry(req, res) {
 const server = new grpc.Server();
 
 server.addService(telemetryProto.TelemetryService.service, {
-  GetDrones: getDrones
+  GetDrones: getDrones,
+  GetDroneById: getDroneById
 });
 
 server.bindAsync(

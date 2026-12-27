@@ -108,6 +108,12 @@ def assert_fleet_consistency():
         "altitude": int(Decimal(row["altitude_m"] or "0").to_integral_value(rounding=ROUND_HALF_UP)),
     } for row in rest]
     assert api("/drones") == expected_grpc, "gRPC GetDrones projection differs from REST /api/fleet"
+    for drone in expected_grpc:
+        assert api(f"/drones/{drone['id']}") == drone, "GetDroneById differs from GetDrones"
+    api("/drones/0", expected=400)
+    api("/drones/4294967297", expected=400)
+    api("/drones/2147483647", expected=404)
+    api("/drones/1", key="", expected=401)
     return len(rest)
 
 

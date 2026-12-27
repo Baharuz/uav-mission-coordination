@@ -40,6 +40,16 @@ class TelemetryRepository {
        ORDER BY f.id`);
     return rows;
   }
+
+  async findDrone(id) {
+    const { rows } = await this.pool.query(
+      `SELECT f.id, f.name, f.status, f.battery_percent AS battery,
+         COALESCE(round(t.altitude_m), 0)::integer AS altitude
+       FROM v_fleet_status f LEFT JOIN v_latest_telemetry t ON t.drone_id = f.id
+       WHERE f.id = $1`,
+      [id]);
+    return rows[0] || null;
+  }
 }
 
 module.exports = TelemetryRepository;

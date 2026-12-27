@@ -130,6 +130,28 @@ app.get("/api/drones", requireRole("viewer", "operator", "admin"), (req, res) =>
   });
 });
 
+app.get("/api/drones/:id", canRead, (req, res) => {
+  const rawId = req.params.id;
+  // DroneIdRequest uses a signed int32. Reject overflow before protobuf can wrap the ID.
+  if (!/^[1-9][0-9]*$/.test(rawId) || Number(rawId) > 2147483647) {
+    return res.status(400).json({ error: "Valid drone ID is required" });
+  }
+  const deadline = new Date(Date.now() + 3000);
+  telemetryClient.GetDroneById({ id: Number(rawId) }, { deadline }, (error, response) => {
+    if (error) {
+      if (error.code === grpc.status.NOT_FOUND) {
+        return res.status(404).json({ error: "Drone not found" });
+      }
+      if (error.code === grpc.status.INVALID_ARGUMENT) {
+        return res.status(400).json({ error: "Valid drone ID is required" });
+      }
+      console.error("Telemetry gRPC error:", error.message);
+      return res.status(503).json({ error: "Telemetry service unavailable" });
+    }
+    res.json(response);
+  });
+});
+
 app.use((error, req, res, next) => {
   if (error.type === "entity.parse.failed" || error.type === "entity.too.large") {
     return res.status(error.status).json({ error: "Invalid JSON request" });
